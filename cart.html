@@ -879,8 +879,26 @@
 
             return `
                 <article
-                    class="cart-item overflow-hidden rounded-2xl border border-slate-200
+                    class="cart-item relative overflow-hidden rounded-2xl border border-slate-200
                            bg-white p-3 shadow-sm sm:p-4">
+
+                    <button
+                        type="button"
+                        data-product-id="${safeId}"
+                        aria-label="Add ${safeName} to wishlist"
+                        aria-pressed="false"
+                        class="wishlist-toggle-btn focus-ring absolute left-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-600 shadow-md sm:hidden"
+                        data-icon-only="true">
+                        <i class="bi bi-heart"></i>
+                    </button>
+
+                    <button
+                        type="button"
+                        data-product-id="${safeId}"
+                        aria-label="Remove ${safeName} from cart"
+                        class="remove-cart-btn focus-ring absolute bottom-3 left-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-400 shadow-md hover:bg-red-50 hover:text-red-600 sm:hidden">
+                        <i class="bi bi-trash3"></i>
+                    </button>
 
                     <div class="flex gap-3 sm:gap-4">
 
@@ -920,16 +938,7 @@
                                     </a>
                                 </div>
 
-                                <div class="flex shrink-0 items-center gap-1">
-                                    <button
-                                        type="button"
-                                        data-product-id="${safeId}"
-                                        aria-label="Add ${safeName} to wishlist"
-                                        aria-pressed="false"
-                                        class="wishlist-toggle-btn focus-ring flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm sm:hidden"
-                                        data-icon-only="true">
-                                        <i class="bi bi-heart"></i>
-                                    </button>
+                                <div class="hidden shrink-0 items-center gap-1 sm:flex">
                                     <button
                                         type="button"
                                         data-product-id="${safeId}"
