@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'obuvazi-';
-const CACHE_VERSION = 'v50';
+const CACHE_VERSION = 'v51';
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
 const PAGE_CACHE = `${CACHE_PREFIX}pages-${CACHE_VERSION}`;
 const IMAGE_CACHE = `${CACHE_PREFIX}images-${CACHE_VERSION}`;
