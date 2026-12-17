@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <link rel="icon" href="./favicon.ico" type="image/x-icon"><meta charset="UTF-8"><script src="./js/theme.js"></script><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login | Obuvazi</title>
+<meta name="theme-color" content="#FF5A1F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Obuvazi Admin"><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./images/obuvazi-192.png">
+<link rel="stylesheet" href="./assets/css/app.css"><script src="./assets/vendor/sweetalert2/sweetalert2.all.min.js"></script><script defer src="./js/pwa.js"></script>
+<link rel="stylesheet" href="./assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css"></head><body class="flex min-h-screen items-center justify-center bg-slate-100 p-5">
+<form id="loginForm" class="w-full max-w-md rounded-3xl bg-white p-7 shadow-xl">
+<div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-sm"><img src="./images/obuvazi-symbol.png" alt="Obuvazi" class="h-12 w-12 object-contain"></div>
+<h1 class="mt-5 text-center text-2xl font-black">Obuvazi Admin</h1>
+<p class="mt-2 text-center text-sm text-slate-500">Authorized administrators only.</p>
+<label class="mt-6 block text-sm font-bold">Email<input id="email" type="email" required autocomplete="username" class="mt-2 w-full rounded-xl border p-3"></label>
+<label class="mt-4 block text-sm font-bold">Password<input id="password" type="password" required autocomplete="current-password" class="mt-2 w-full rounded-xl border p-3"></label>
+<label class="mt-4 flex items-center gap-2 text-sm"><input id="remember" type="checkbox" checked> Keep me signed in</label>
+<button type="submit" id="loginBtn" class="mt-5 w-full rounded-xl bg-blue-800 p-3 font-bold text-white">Sign In</button>
+</form>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyBQYGl9XsR_BTfqGSZ8nWyBSNpz0662UcI",
+  authDomain: "obuvazi-8d5ea.firebaseapp.com",
+  projectId: "obuvazi-8d5ea",databaseURL:"https://obuvazi-8d5ea-default-rtdb.firebaseio.com/",
+  storageBucket: "obuvazi-8d5ea.firebasestorage.app",
+  messagingSenderId: "467054256989",
+  appId: "1:467054256989:web:9e4f898cde6bb40aa97eb4",
+  measurementId: "G-MET5DBSCRG"
+};
+import { initializeApp } from "./assets/js/firebase-client.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateProfile } from "./assets/js/firebase-client.js";
+import { getDatabase, ref, get, set, update, push, remove, onValue } from "./assets/js/firebase-client.js";
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
+onAuthStateChanged(auth, async user=>{
+ if(!user)return;
+ const s=await get(ref(db,"users/"+user.uid));
+ if(s.exists() && s.val()?.active !== false && ["admin","chief_admin"].includes(s.val()?.role)) location.replace("admin-index.html");
+});
+loginForm.addEventListener("submit",async e=>{
+ e.preventDefault(); loginBtn.disabled=true; loginBtn.textContent="Signing in...";
+ try{
+  const cred=await signInWithEmailAndPassword(auth,email.value.trim(),password.value);
+  const s=await get(ref(db,"users/"+cred.user.uid));
+  if(!s.exists() || s.val()?.active === false || !["admin","chief_admin"].includes(s.val()?.role)){
+    await signOut(auth); throw new Error("NOT_ADMIN");
+  }
+  location.replace("admin-index.html");
+ }catch(err){
+  console.error(err);
+  Swal.fire({icon:"error",title:"Sign in failed",text:err.message==="NOT_ADMIN"?"This account is not authorized.":"Check your email, password, and connection.",confirmButtonColor:"#EE7524"});
+ }finally{loginBtn.disabled=false;loginBtn.textContent="Sign In";}
+});
+</script></body></html>

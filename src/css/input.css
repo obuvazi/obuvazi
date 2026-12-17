@@ -1,0 +1,259 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-brand: #ee7524;
+  --color-brand-hover: #d76617;
+  --color-background: #f7f4f1;
+  --color-surface: #ffffff;
+  --color-text: #201a17;
+  --color-text-muted: #716860;
+  --color-accent: #ff9b4a;
+  --color-border: #e2dcd6;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --color-brand: #ee7524;
+  --color-brand-hover: #d76617;
+  --color-background: #0c0d0f;
+  --color-surface: #17181b;
+  --color-text: #f5f2ef;
+  --color-text-muted: #aaa29b;
+  --color-accent: #ff9b4a;
+  --color-border: #303135;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+:focus-visible {
+  outline-color: var(--color-brand);
+}
+
+[data-wishlist-count]:not(.hidden),
+#cartCount:not(.hidden) {
+  display: inline-flex;
+  height: 1rem;
+  min-width: 1rem;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  text-align: center;
+}
+
+html[data-theme="dark"] body {
+  background: var(--color-background) !important;
+  color: var(--color-text) !important;
+}
+
+html[data-theme="dark"] body .glass {
+  background-color: rgb(23 24 27 / 94%) !important;
+}
+
+html[data-theme="dark"] body .bg-white,
+html[data-theme="dark"] body [class~="bg-white/95"],
+html[data-theme="dark"] body [class~="bg-white/90"],
+html[data-theme="dark"] body .bg-slate-50 {
+  background-color: #17181b !important;
+}
+
+html[data-theme="dark"] body .bg-slate-100,
+html[data-theme="dark"] body .bg-blue-50 {
+  background-color: #202124 !important;
+}
+
+html[data-theme="dark"] body .bg-slate-200,
+html[data-theme="dark"] body .bg-blue-100 {
+  background-color: #292a2d !important;
+}
+
+html[data-theme="dark"] body .bg-blue-900 {
+  background-color: #ee7524 !important;
+}
+
+html[data-theme="dark"] body .bg-blue-950 {
+  background-color: #101113 !important;
+}
+
+html[data-theme="dark"] body .bg-blue-800,
+html[data-theme="dark"] body .bg-blue-700 {
+  background-color: #ee7524 !important;
+}
+
+html[data-theme="dark"] body .bg-blue-800.text-white,
+html[data-theme="dark"] body .bg-blue-900.text-white,
+html[data-theme="dark"] body .bg-blue-700.text-white {
+  color: #17100c !important;
+}
+
+html[data-theme="dark"] body #loginButton,
+html[data-theme="dark"] body #signupButton {
+  background: #ee7524 !important;
+  color: #17100c !important;
+  box-shadow: 0 10px 20px rgb(238 117 36 / 18%) !important;
+}
+
+html[data-theme="dark"] body #loginButton:hover,
+html[data-theme="dark"] body #signupButton:hover {
+  background: #d76617 !important;
+}
+
+html[data-theme="dark"] body #loginButton:focus,
+html[data-theme="dark"] body #signupButton:focus {
+  --tw-ring-color: rgb(255 155 74 / 35%);
+}
+
+html[data-theme="dark"] body .auth-card label {
+  color: #f5f2ef !important;
+}
+
+html[data-theme="dark"] body .auth-card .text-gray-800,
+html[data-theme="dark"] body .auth-card .text-gray-700,
+html[data-theme="dark"] body .auth-card .text-gray-600 {
+  color: #f5f2ef !important;
+}
+
+html[data-theme="dark"] body .auth-brand-name {
+  color: #f5f2ef !important;
+  background-image: none !important;
+  -webkit-text-fill-color: #f5f2ef;
+}
+
+html[data-theme="dark"] body .from-blue-950,
+html[data-theme="dark"] body .to-blue-950 {
+  --tw-gradient-from: #101113 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(16 17 19 / 0%) var(--tw-gradient-to-position) !important;
+}
+
+html[data-theme="dark"] body .via-blue-900 {
+  --tw-gradient-to: rgb(16 17 19 / 0%) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), #17181b var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
+}
+
+html[data-theme="dark"] body .text-slate-950,
+html[data-theme="dark"] body .text-slate-900,
+html[data-theme="dark"] body .text-slate-800 {
+  color: #f5f2ef !important;
+}
+
+html[data-theme="dark"] body .text-slate-700,
+html[data-theme="dark"] body .text-slate-600 {
+  color: #d3ccc5 !important;
+}
+
+html[data-theme="dark"] body .text-slate-500,
+html[data-theme="dark"] body .text-slate-400 {
+  color: #aaa29b !important;
+}
+
+html[data-theme="dark"] body .text-blue-950,
+html[data-theme="dark"] body .text-blue-900,
+html[data-theme="dark"] body .text-blue-800,
+html[data-theme="dark"] body .text-blue-700 {
+  color: #ff9b4a !important;
+}
+
+html[data-theme="dark"] body .text-blue-950 {
+  color: #f5f2ef !important;
+}
+
+html[data-theme="dark"] body .border-slate-100,
+html[data-theme="dark"] body .border-slate-200,
+html[data-theme="dark"] body .border-slate-300,
+html[data-theme="dark"] body .border-blue-100,
+html[data-theme="dark"] body .border-blue-200,
+html[data-theme="dark"] body .border-blue-900 {
+  border-color: #303135 !important;
+}
+
+html[data-theme="dark"] body input,
+html[data-theme="dark"] body textarea,
+html[data-theme="dark"] body select {
+  border-color: #3a3b3f !important;
+  background-color: #202124 !important;
+  color: #f5f2ef !important;
+}
+
+html[data-theme="dark"] body input::placeholder,
+html[data-theme="dark"] body textarea::placeholder {
+  color: #aaa29b;
+}
+
+html[data-theme="dark"] body .swal2-popup {
+  background: #17181b;
+  color: #f5f2ef;
+}
+
+html[data-theme="dark"] body .swal2-title,
+html[data-theme="dark"] body .swal2-html-container {
+  color: #f5f2ef;
+}
+
+html[data-theme="dark"] body .nav-active {
+  background: #ee7524 !important;
+  color: #17100c !important;
+}
+
+.whatsapp-float {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 9999px;
+  background: #25d366;
+  padding: 0.75rem 1rem;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 12px 30px rgb(15 23 42 / 20%);
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.whatsapp-float:hover {
+  transform: translateY(-1px);
+  background: #1fba59;
+}
+
+.whatsapp-float:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.whatsapp-float .bi {
+  font-size: 1.35rem;
+}
+
+@media (min-width: 1024px) {
+  .whatsapp-float {
+    right: 1.5rem;
+    bottom: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

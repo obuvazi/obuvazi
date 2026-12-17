@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="./favicon.ico" type="image/x-icon">
+<meta charset="UTF-8"><script src="./js/theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Obuvazi administrator portal.">
+<meta name="theme-color" content="#FF5A1F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Obuvazi">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./images/obuvazi-192.png">
+<title>Categories | Obuvazi Admin</title>
+<link rel="stylesheet" href="./assets/css/app.css">
+<link rel="stylesheet" href="./assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css">
+<script src="./assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
+<script defer src="./js/pwa.js"></script>
+<style>
+html{scroll-behavior:smooth}
+body{background:#F7F4F1;color:#0f172a}
+.card{box-shadow:0 8px 30px rgba(15,23,42,.06)}
+.nav-link{transition:.2s}
+.nav-link:hover{background:#FFF3E8;color:#EE7524}
+.nav-active{background:#EE7524!important;color:#17100C!important}
+.drawer{transform:translateX(-105%);transition:transform .25s ease}
+.drawer.open{transform:translateX(0)}
+.focus-ring:focus-visible{outline:3px solid #FF9B4A;outline-offset:2px}
+</style>
+</head>
+<body class="min-h-screen">
+<aside class="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col bg-blue-950 text-white lg:flex">
+  <div class="flex h-20 items-center gap-3 border-b border-blue-900 px-6">
+    <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white"><img src="./images/obuvazi-symbol.png" alt="Obuvazi" class="h-9 w-9 object-contain"></div>
+    <div><div class="font-black tracking-wide">OBUVAZI</div><div data-admin-account-label class="text-xs text-blue-200">Admin account</div></div>
+  </div>
+  <nav class="flex-1 space-y-1 overflow-y-auto p-4" aria-label="Admin navigation">
+<a href="admin-index.html" class="nav-link  flex items-center gap-3 rounded-xl px-4 py-3 font-semibold focus-ring"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+<a href="admin-products.html" class="nav-link  flex items-center gap-3 rounded-xl px-4 py-3 font-semibold focus-ring"><i class="bi bi-box-seam"></i><span>Products</span></a><a href="admin-categories.html" class="nav-link flex items-center gap-3 rounded-xl px-4 py-3 font-semibold focus-ring"><i class="bi bi-tags"></i><span>Categories</span></a>
+
+
+
+
+  </nav>
+  <div class="border-t border-blue-900 p-4">
+    <a href="admin-profile.html" class="nav-link flex items-center gap-3 rounded-xl px-4 py-3 font-semibold"><i class="bi bi-person-circle"></i><span>Profile</span></a>
+    <button type="button" data-signout class="nav-link mt-1 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left font-semibold focus-ring"><i class="bi bi-box-arrow-right"></i><span>Sign Out</span></button>
+  </div>
+</aside>
+
+<div id="shade" class="fixed inset-0 z-40 hidden bg-black/50 lg:hidden"></div>
+<aside id="drawer" class="drawer fixed inset-y-0 left-0 z-50 w-72 bg-blue-950 text-white lg:hidden">
+  <div class="flex h-20 items-center justify-between border-b border-blue-900 px-5">
+    <div class="flex items-center gap-2 font-black"><img src="./images/obuvazi-symbol.png" alt="Obuvazi" class="h-8 w-8 object-contain">OBUVAZI</div>
+    <button type="button" id="closeMenu" aria-label="Close menu" class="focus-ring rounded-lg p-2"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <nav class="space-y-1 p-4" aria-label="Mobile admin navigation">
+<a href="admin-index.html" class="nav-link  flex items-center gap-3 rounded-xl px-4 py-3 font-semibold focus-ring"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+<a href="admin-products.html" class="nav-link  flex items-center gap-3 rounded-xl px-4 py-3 font-semibold focus-ring"><i class="bi bi-box-seam"></i><span>Products</span></a><a href="admin-categories.html" class="nav-link flex items-center gap-3 rounded-xl px-4 py-3 font-semibold focus-ring"><i class="bi bi-tags"></i><span>Categories</span></a>
+
+
+
+
+  </nav>
+</aside>
+
+<header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+  <div class="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <a href="./admin-index.html" class="flex items-center gap-2 font-black">
+      <img src="./images/obuvazi-symbol.png" alt="" class="h-9 w-9"> OBUVAZI
+    </a>
+    <div class="flex items-center gap-3">
+      <a href="./admin-profile.html" aria-label="Admin profile" class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-blue-50 text-blue-800">
+        <img data-admin-avatar referrerpolicy="no-referrer" class="hidden h-full w-full object-cover" alt="">
+        <i data-avatar-icon class="bi bi-person-fill" aria-hidden="true"></i>
+      </a>
+      <span data-admin-name class="text-sm font-semibold text-slate-600"></span>
+    </div>
+  </div>
+</header>
+
+<main id="protectedApp" class="hidden lg:ml-72">
+  <div class="mx-auto max-w-[1600px] p-4 pb-28 sm:p-6 sm:pb-28">
+<div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2 class="text-2xl font-black">Categories</h2><p class="text-sm text-slate-500">Manage the categories used by products. Archived categories are hidden from the storefront, while their products are preserved.</p></div><button type="button" id="addCategory" class="shrink-0 rounded-xl bg-blue-800 px-4 py-3 font-bold text-white">+ Add Category</button></div><div id="categoryList" class="card divide-y overflow-hidden rounded-2xl border bg-white"><div class="p-6 text-slate-500">Loading...</div></div>
+  </div>
+</main>
+
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyBQYGl9XsR_BTfqGSZ8nWyBSNpz0662UcI",
+  authDomain: "obuvazi-8d5ea.firebaseapp.com",
+  projectId: "obuvazi-8d5ea",databaseURL:"https://obuvazi-8d5ea-default-rtdb.firebaseio.com/",
+  storageBucket: "obuvazi-8d5ea.firebasestorage.app",
+  messagingSenderId: "467054256989",
+  appId: "1:467054256989:web:9e4f898cde6bb40aa97eb4",
+  measurementId: "G-MET5DBSCRG"
+};
+import { initializeApp } from "./assets/js/firebase-client.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateProfile } from "./assets/js/firebase-client.js";
+import { getDatabase, ref, get, set, update, push } from "./assets/js/firebase-client.js";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+const values = snap => snap.exists()
+  ? Object.entries(snap.val() || {}).map(([key, val]) => ({ ...(val || {}), _key: key }))
+  : [];
+
+async function requireAdmin(user){
+  if(!user){ location.replace("admin-login.html"); return false; }
+  const userProfile = await get(ref(db, "users/" + user.uid));
+  const userData = userProfile.exists() ? userProfile.val() : null;
+  if(!userData || userData.active === false || !["admin", "chief_admin"].includes(userData.role)){
+    await Swal.fire({icon:"error", title:"Access Denied", text:"This account is not authorized to use the admin portal.", confirmButtonColor:"#EE7524"});
+    location.replace("admin-login.html");
+    return false;
+  }
+  const name = userData.name || user.displayName || user.email || "Admin";
+  document.querySelectorAll("[data-admin-name]").forEach(el => el.textContent = name);
+  document.querySelectorAll("[data-admin-account-label]").forEach(el => {
+    el.textContent = userData.role === "chief_admin" ? "Chief Admin account" : "Admin account";
+  });
+  const photo = userData.photoURL || user.photoURL;
+  if(photo){
+    document.querySelectorAll("[data-admin-avatar]").forEach(img => { img.src = photo; img.classList.remove("hidden"); });
+    document.querySelectorAll("[data-avatar-icon]").forEach(i => i.classList.add("hidden"));
+  }
+  return true;
+}
+
+onAuthStateChanged(auth, async user => {
+  try{
+    if(await requireAdmin(user)){
+      document.getElementById("protectedApp").classList.remove("hidden");
+      await initPage();
+    }
+  }catch(error){
+    console.error("Admin authorization error:", error);
+    Swal.fire({icon:"error", title:"Unable to verify access", text:"Please check your connection and try again.", confirmButtonColor:"#EE7524"});
+  }
+});
+
+async function doSignOut(){
+  const result = await Swal.fire({
+    icon:"question", title:"Sign out of admin portal?",
+    text:"You will need to sign in again to continue.",
+    showCancelButton:true, confirmButtonText:"Sign Out", cancelButtonText:"Stay",
+    confirmButtonColor:"#EE7524"
+  });
+  if(result.isConfirmed){ await signOut(auth); location.replace("admin-login.html"); }
+}
+document.addEventListener("click", event => {
+  if (event.target instanceof Element && event.target.closest("[data-signout]")) void doSignOut();
+});
+
+const drawer = document.getElementById("drawer");
+const shade = document.getElementById("shade");
+document.getElementById("openMenu")?.addEventListener("click", () => {drawer.classList.add("open"); shade.classList.remove("hidden");});
+document.getElementById("closeMenu")?.addEventListener("click", () => {drawer.classList.remove("open"); shade.classList.add("hidden");});
+shade?.addEventListener("click", () => {drawer.classList.remove("open"); shade.classList.add("hidden");});
+
+function escapeHTML(value = "") {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function showCategoryError(error, action) {
+  console.error(`Category ${action} error:`, error);
+  Swal.fire({
+    icon: "error",
+    title: `Unable to ${action} category`,
+    text: error.message || "Please check your connection and try again.",
+    confirmButtonColor: "#EE7524"
+  });
+}
+
+async function render() {
+  const snapshot = await get(ref(db, "categories"));
+  const categories = values(snapshot).sort((a, b) =>
+    String(a.name || "").localeCompare(String(b.name || ""))
+  );
+
+  categoryList.innerHTML = categories.map(category => {
+    const active = category.active !== false;
+    return `<div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="min-w-0"><b class="break-words">${escapeHTML(category.name || "Unnamed")}</b>
+        <p class="text-xs ${active ? "text-emerald-700" : "text-slate-500"}">${active ? "Active on storefront" : "Archived"}</p>
+      </div>
+      <div class="flex shrink-0 gap-2">
+        <button type="button" data-edit-category="${escapeHTML(category._key)}" class="rounded-lg border px-3 py-2 text-sm font-bold">Edit</button>
+        <button type="button" data-toggle-category="${escapeHTML(category._key)}" class="rounded-lg border px-3 py-2 text-sm font-bold ${active ? "text-amber-700" : "text-emerald-700"}">${active ? "Archive" : "Activate"}</button>
+      </div>
+    </div>`;
+  }).join("") || '<p class="p-6 text-slate-500">No categories found. Add clothing, shoes, watches or accessories to get started.</p>';
+
+  document.querySelectorAll("[data-edit-category]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const category = categories.find(item => item._key === button.dataset.editCategory);
+      if (!category) return;
+
+      const result = await Swal.fire({
+        title: "Edit category",
+        input: "text",
+        inputLabel: "Category name",
+        inputValue: category.name || "",
+        inputAttributes: { maxlength: 60 },
+        showCancelButton: true,
+        confirmButtonColor: "#EE7524",
+        inputValidator: value => value.trim() ? undefined : "A category name is required."
+      });
+      if (!result.isConfirmed) return;
+
+      const name = result.value.trim();
+      if (name.toLowerCase() === "all") {
+        await Swal.fire({ icon: "warning", title: "Reserved category name", text: "Choose a name other than All." });
+        return;
+      }
+      if (categories.some(item =>
+        item._key !== category._key && String(item.name || "").trim().toLowerCase() === name.toLowerCase()
+      )) {
+        await Swal.fire({ icon: "warning", title: "Category already exists", text: "Choose a different category name." });
+        return;
+      }
+
+      try {
+        const updates = {};
+        updates[`categories/${category._key}/name`] = name;
+        if (String(category.name || "").trim().toLowerCase() !== name.toLowerCase()) {
+          const productsSnapshot = await get(ref(db, "products"));
+          Object.entries(productsSnapshot.val() || {}).forEach(([productId, product]) => {
+            if (String(product?.category || "").trim().toLowerCase() === String(category.name || "").trim().toLowerCase()) {
+              updates[`products/${productId}/category`] = name;
+            }
+          });
+        }
+        await update(ref(db), updates);
+        await render();
+      } catch (error) {
+        showCategoryError(error, "update");
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-toggle-category]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const category = categories.find(item => item._key === button.dataset.toggleCategory);
+      if (!category) return;
+
+      const active = category.active !== false;
+      const result = await Swal.fire({
+        title: active ? "Archive category?" : "Activate category?",
+        text: active
+          ? "Its products will be hidden from the storefront. No product records will be deleted."
+          : "This category and its products will appear on the storefront again.",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: active ? "Archive" : "Activate",
+        confirmButtonColor: "#EE7524"
+      });
+      if (!result.isConfirmed) return;
+
+      try {
+        await update(ref(db, `categories/${category._key}`), { active: !active });
+        await render();
+      } catch (error) {
+        showCategoryError(error, active ? "archive" : "activate");
+      }
+    });
+  });
+}
+
+addCategory.addEventListener("click", async () => {
+  const result = await Swal.fire({
+    title: "New category",
+    input: "text",
+    inputLabel: "Category name",
+    inputAttributes: { maxlength: 60 },
+    showCancelButton: true,
+    confirmButtonColor: "#EE7524",
+    inputValidator: value => value.trim() ? undefined : "A category name is required."
+  });
+  if (!result.isConfirmed) return;
+
+  const name = result.value.trim();
+  if (name.toLowerCase() === "all") {
+    await Swal.fire({ icon: "warning", title: "Reserved category name", text: "Choose a name other than All." });
+    return;
+  }
+
+  try {
+    const snapshot = await get(ref(db, "categories"));
+    const categories = values(snapshot);
+    if (categories.some(category =>
+      String(category.name || "").trim().toLowerCase() === name.toLowerCase()
+    )) {
+      await Swal.fire({ icon: "warning", title: "Category already exists", text: "Choose a different category name." });
+      return;
+    }
+
+    const categoryRef = push(ref(db, "categories"));
+    await set(categoryRef, { name, active: true, createdAt: Date.now() });
+    await render();
+  } catch (error) {
+    showCategoryError(error, "add");
+  }
+});
+
+async function initPage() {
+  await render();
+}
+</script>
+  <script src="./js/navigation.js"></script>
+</body>
+</html>

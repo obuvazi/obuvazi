@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="./favicon.ico" type="image/x-icon">
+  <meta charset="UTF-8"><script src="./js/theme.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FF5A1F">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Obuvazi">
+  <meta name="description" content="Obuvazi product administration.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./images/obuvazi-192.png">
+  <link rel="stylesheet" href="./assets/css/app.css">
+  <link rel="stylesheet" href="./assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css">
+  <script defer src="./assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
+  <script defer src="./js/pwa.js"></script>
+  <title>Admin Dashboard | Obuvazi</title>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+      <a href="./admin-index.html" class="flex items-center gap-2 font-black">
+        <img src="./images/obuvazi-symbol.png" alt="" class="h-9 w-9"> OBUVAZI
+      </a>
+      <div class="flex items-center gap-3">
+        <nav class="hidden items-center gap-4 text-sm font-bold sm:flex" aria-label="Admin navigation">
+          <a href="./admin-index.html" aria-current="page">Dashboard</a>
+          <a href="./admin-products.html">Products</a>
+          <a href="./admin-categories.html">Categories</a>
+        </nav>
+        <a href="./admin-profile.html" aria-label="Admin profile" class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-blue-50 text-blue-800">
+          <img data-admin-avatar referrerpolicy="no-referrer" class="hidden h-full w-full object-cover" alt="">
+          <i data-avatar-icon class="bi bi-person-fill" aria-hidden="true"></i>
+        </a>
+        <span data-admin-name class="text-sm font-semibold text-slate-600"></span>
+      </div>
+    </div>
+    <nav class="flex justify-center gap-5 border-t border-slate-100 py-3 text-sm font-bold sm:hidden" aria-label="Mobile admin navigation">
+      <a href="./admin-index.html" aria-current="page">Dashboard</a>
+      <a href="./admin-products.html">Products</a>
+      <a href="./admin-categories.html">Categories</a>
+    </nav>
+  </header>
+
+  <main id="protectedApp" class="mx-auto hidden max-w-6xl space-y-6 px-4 py-8">
+    <section class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-blue-700">Catalogue overview</p>
+        <h1 class="mt-1 text-3xl font-black">Dashboard</h1>
+        <p class="mt-2 text-sm text-slate-600">Manage products, availability and categories. Customer orders are handled through WhatsApp and are not recorded in this portal.</p>
+      </div>
+      <a href="./index.html" aria-label="View public site" class="inline-flex items-center gap-2 rounded-xl border border-[#FF5A1F] bg-white px-4 py-2.5 text-sm font-bold text-[#FF5A1F] transition-colors hover:bg-[#FFF1EA]">
+        <i class="bi bi-shop-window" aria-hidden="true"></i>
+        View public site
+      </a>
+    </section>
+
+    <section class="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Product availability summary">
+      <article class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-sm text-slate-500">Products</p><p id="productCount" class="mt-2 text-3xl font-black">—</p></article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-sm text-slate-500">Available</p><p id="availableCount" class="mt-2 text-3xl font-black text-emerald-700">—</p></article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-sm text-slate-500">Few left</p><p id="fewCount" class="mt-2 text-3xl font-black text-amber-700">—</p></article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-sm text-slate-500">Out of stock</p><p id="outOfStockCount" class="mt-2 text-3xl font-black text-red-700">—</p></article>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="deliveryRatesTitle">
+      <div>
+        <h2 id="deliveryRatesTitle" class="text-xl font-black">Delivery rates</h2>
+        <p class="mt-1 text-sm text-slate-600">Set a flat delivery fee per order. Customers select one zone at checkout; the charge does not multiply by product quantity.</p>
+      </div>
+      <form id="deliveryRatesForm" class="mt-5">
+        <div class="grid gap-4 sm:grid-cols-3">
+          <label class="text-sm font-bold text-slate-700">Within Kampala (UGX)
+            <input id="deliveryRateKampala" type="number" min="0" step="1" value="5000" required class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-blue-600">
+          </label>
+          <label class="text-sm font-bold text-slate-700">Central Region, excluding Kampala (UGX)
+            <input id="deliveryRateCentral" type="number" min="0" step="1" value="7000" required class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-blue-600">
+          </label>
+          <label class="text-sm font-bold text-slate-700">Other parts of Uganda (UGX)
+            <input id="deliveryRateOther" type="number" min="0" step="1" value="10000" required class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-blue-600">
+          </label>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-4">
+          <button id="saveDeliveryRates" type="submit" disabled class="rounded-xl bg-blue-800 px-5 py-3 font-bold text-white hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50">Save delivery rates</button>
+          <p id="deliveryRatesStatus" class="text-sm text-slate-600" role="status" aria-live="polite">Loading delivery rates…</p>
+        </div>
+      </form>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="siteContactTitle">
+      <div>
+        <h2 id="siteContactTitle" class="text-xl font-black">Footer contact and social links</h2>
+        <p class="mt-1 text-sm text-slate-600">These details appear on customer-facing pages. Social links are shown only after a profile is configured; enter a profile URL or @handle.</p>
+      </div>
+      <form id="siteContactForm" class="mt-5">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="text-sm font-bold text-slate-700">Contact email
+            <input id="siteContactEmail" type="email" value="obuvazi@gmail.com" required class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-blue-600">
+          </label>
+          <label class="text-sm font-bold text-slate-700">Call phone number
+            <input id="siteContactPhone" type="tel" value="+256786454809" required class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-blue-600">
+          </label>
+          <label class="text-sm font-bold text-slate-700">WhatsApp phone number
+            <input id="siteContactWhatsapp" type="tel" value="+256786454809" required class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-blue-600">
+            <span class="mt-1 block font-normal text-slate-500">Include the country code, for example +256786454809. This number is used for footer WhatsApp, Chat with us, and order enquiries.</span>
+          </label>
+        </div>
+        <h3 class="mt-6 font-bold text-slate-800">Social profiles <span class="font-normal text-slate-500">(optional)</span></h3>
+        <div class="mt-3 grid gap-4 sm:grid-cols-2">
+          <label class="text-sm font-bold text-slate-700">Instagram
+            <input id="siteContactInstagram" type="text" placeholder="@username or profile URL" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-blue-600">
+          </label>
+          <label class="text-sm font-bold text-slate-700">X
+            <input id="siteContactX" type="text" placeholder="@username or profile URL" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-blue-600">
+          </label>
+          <label class="text-sm font-bold text-slate-700">Pinterest
+            <input id="siteContactPinterest" type="text" placeholder="@username or profile URL" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-blue-600">
+          </label>
+          <label class="text-sm font-bold text-slate-700">TikTok
+            <input id="siteContactTiktok" type="text" placeholder="@username or profile URL" class="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-blue-600">
+          </label>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-4">
+          <button id="saveSiteContact" type="submit" disabled class="rounded-xl bg-blue-800 px-5 py-3 font-bold text-white hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50">Save contact details</button>
+          <p id="siteContactStatus" class="text-sm text-slate-600" role="status" aria-live="polite">Loading contact details…</p>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "./assets/js/firebase-client.js";
+    import { getAuth, onAuthStateChanged, signOut } from "./assets/js/firebase-client.js";
+    import { getDatabase, get, onValue, ref, set } from "./assets/js/firebase-client.js";
+    import { getProductAvailability } from "./js/product-availability.js";
+    import { parseDeliveryRates } from "./js/delivery-pricing.js";
+    import { parseSiteContact } from "./js/site-contact.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyBQYGl9XsR_BTfqGSZ8nWyBSNpz0662UcI",
+      authDomain: "obuvazi-8d5ea.firebaseapp.com",
+      projectId: "obuvazi-8d5ea",
+      databaseURL: "https://obuvazi-8d5ea-default-rtdb.firebaseio.com/",
+      storageBucket: "obuvazi-8d5ea.firebasestorage.app",
+      messagingSenderId: "467054256989",
+      appId: "1:467054256989:web:9e4f898cde6bb40aa97eb4",
+      measurementId: "G-MET5DBSCRG"
+    });
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const protectedApp = document.getElementById("protectedApp");
+    const chiefOnlyElements = document.querySelectorAll("[data-chief-only]");
+    const deliveryRatesForm = document.getElementById("deliveryRatesForm");
+    const deliveryRatesStatus = document.getElementById("deliveryRatesStatus");
+    const saveDeliveryRatesButton = document.getElementById("saveDeliveryRates");
+    const deliveryRateInputs = {
+      kampala: document.getElementById("deliveryRateKampala"),
+      central_region: document.getElementById("deliveryRateCentral"),
+      other_uganda: document.getElementById("deliveryRateOther")
+    };
+    const siteContactForm = document.getElementById("siteContactForm");
+    const siteContactStatus = document.getElementById("siteContactStatus");
+    const saveSiteContactButton = document.getElementById("saveSiteContact");
+    const siteContactInputs = {
+      email: document.getElementById("siteContactEmail"),
+      phone: document.getElementById("siteContactPhone"),
+      whatsapp: document.getElementById("siteContactWhatsapp")
+    };
+    const socialInputs = {
+      instagram: document.getElementById("siteContactInstagram"),
+      x: document.getElementById("siteContactX"),
+      pinterest: document.getElementById("siteContactPinterest"),
+      tiktok: document.getElementById("siteContactTiktok")
+    };
+
+    function setDeliveryRatesStatus(message, isError = false) {
+      deliveryRatesStatus.textContent = message;
+      deliveryRatesStatus.className = `text-sm ${isError ? "text-red-700" : "text-slate-600"}`;
+    }
+
+    function populateDeliveryRates(rates) {
+      Object.entries(deliveryRateInputs).forEach(([zone, input]) => {
+        input.value = String(rates[zone]);
+      });
+    }
+
+    async function loadDeliveryRates() {
+      try {
+        const snapshot = await get(ref(db, "settings/deliveryRates"));
+        const rates = parseDeliveryRates(snapshot.exists() ? snapshot.val() : null);
+        populateDeliveryRates(rates);
+        saveDeliveryRatesButton.disabled = false;
+        setDeliveryRatesStatus(
+          snapshot.exists()
+            ? "Delivery rates loaded."
+            : "Default rates loaded. Save to publish them."
+        );
+      } catch (error) {
+        console.error("Delivery rates loading failed:", error);
+        setDeliveryRatesStatus("Could not load delivery rates. Check the connection and database rules.", true);
+      }
+    }
+
+    function setSiteContactStatus(message, isError = false) {
+      siteContactStatus.textContent = message;
+      siteContactStatus.className = `text-sm ${isError ? "text-red-700" : "text-slate-600"}`;
+    }
+
+    function populateSiteContact(contact) {
+      siteContactInputs.email.value = contact.email;
+      siteContactInputs.phone.value = contact.phone;
+      siteContactInputs.whatsapp.value = contact.whatsapp;
+      Object.entries(socialInputs).forEach(([platform, input]) => {
+        input.value = contact.social[platform];
+      });
+    }
+
+    async function loadSiteContact() {
+      try {
+        const snapshot = await get(ref(db, "settings/siteContact"));
+        const contact = parseSiteContact(snapshot.exists() ? snapshot.val() : null);
+        populateSiteContact(contact);
+        saveSiteContactButton.disabled = false;
+        setSiteContactStatus(
+          snapshot.exists()
+            ? "Contact details loaded."
+            : "Default contact details loaded. Save to publish them."
+        );
+      } catch (error) {
+        console.error("Site contact settings loading failed:", error);
+        setSiteContactStatus("Could not load contact details. Check the connection and database rules.", true);
+      }
+    }
+
+    siteContactForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      saveSiteContactButton.disabled = true;
+      setSiteContactStatus("Saving contact details…");
+
+      try {
+        const contact = parseSiteContact({
+          email: siteContactInputs.email.value,
+          phone: siteContactInputs.phone.value,
+          whatsapp: siteContactInputs.whatsapp.value,
+          social: Object.fromEntries(
+            Object.entries(socialInputs).map(([platform, input]) => [
+              platform,
+              input.value
+            ])
+          )
+        });
+        await set(ref(db, "settings/siteContact"), contact);
+        populateSiteContact(contact);
+        setSiteContactStatus("Contact details saved.");
+      } catch (error) {
+        console.error("Site contact settings save failed:", error);
+        const isInvalidContact = error instanceof TypeError || error instanceof RangeError;
+        setSiteContactStatus(
+          isInvalidContact
+            ? error.message
+            : "Could not save contact details. Check the connection and database rules.",
+          true
+        );
+      } finally {
+        saveSiteContactButton.disabled = false;
+      }
+    });
+
+    deliveryRatesForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      saveDeliveryRatesButton.disabled = true;
+      setDeliveryRatesStatus("Saving delivery rates…");
+
+      try {
+        const rates = parseDeliveryRates(
+          Object.fromEntries(
+            Object.entries(deliveryRateInputs).map(([zone, input]) => [
+              zone,
+              Number(input.value)
+            ])
+          )
+        );
+        await set(ref(db, "settings/deliveryRates"), rates);
+        populateDeliveryRates(rates);
+        setDeliveryRatesStatus("Delivery rates saved.");
+      } catch (error) {
+        console.error("Delivery rates save failed:", error);
+        const isInvalidRate = error instanceof TypeError || error instanceof RangeError;
+        setDeliveryRatesStatus(
+          isInvalidRate
+            ? "Enter a whole UGX amount of zero or more for every zone."
+            : "Could not save delivery rates. Check the connection and database rules.",
+          true
+        );
+      } finally {
+        saveDeliveryRatesButton.disabled = false;
+      }
+    });
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) {
+        location.replace("./admin-login.html");
+        return;
+      }
+      try {
+        const snapshot = await get(ref(db, `users/${user.uid}`));
+        const profile = snapshot.val();
+        if (!profile || !["admin", "chief_admin"].includes(profile.role) || profile.active === false) {
+          await Swal.fire({ icon: "error", title: "Access denied", text: "This account cannot access the admin portal." });
+          location.replace("./admin-login.html");
+          return;
+        }
+        const adminName = profile.name || user.email || "Admin";
+        document.querySelectorAll("[data-admin-name]").forEach(element => {
+          element.textContent = adminName;
+        });
+        document.querySelectorAll("[data-admin-account-label]").forEach(element => {
+          element.textContent = profile.role === "chief_admin" ? "Chief Admin account" : "Admin account";
+        });
+        const adminPhoto = profile.photoURL || user.photoURL;
+        if (adminPhoto) {
+          document.querySelectorAll("[data-admin-avatar]").forEach(image => {
+            image.src = adminPhoto;
+            image.alt = `${adminName} profile picture`;
+            image.classList.remove("hidden");
+          });
+          document.querySelectorAll("[data-avatar-icon]").forEach(icon => icon.classList.add("hidden"));
+        }
+        chiefOnlyElements.forEach(element => {
+          element.classList.toggle("hidden", profile.role !== "chief_admin");
+        });
+        protectedApp.classList.remove("hidden");
+
+        onValue(ref(db, "products"), productsSnapshot => {
+          const products = productsSnapshot.exists() ? Object.values(productsSnapshot.val() || {}) : [];
+          const totals = { available: 0, few: 0, out_of_stock: 0 };
+          products.forEach(product => { totals[getProductAvailability(product)] += 1; });
+          document.getElementById("productCount").textContent = String(products.length);
+          document.getElementById("availableCount").textContent = String(totals.available);
+          document.getElementById("fewCount").textContent = String(totals.few);
+          document.getElementById("outOfStockCount").textContent = String(totals.out_of_stock);
+        }, error => {
+          console.error("Dashboard product summary failed:", error);
+          ["productCount", "availableCount", "fewCount", "outOfStockCount"].forEach(id => {
+            document.getElementById(id).textContent = "Unavailable";
+          });
+        });
+        await loadDeliveryRates();
+        await loadSiteContact();
+      } catch (error) {
+        console.error("Admin access check failed:", error);
+        await Swal.fire({ icon: "error", title: "Unable to verify access", text: "Check your connection and try again." });
+      }
+    });
+
+    document.addEventListener("click", async event => {
+      const button = event.target instanceof Element ? event.target.closest("[data-signout]") : null;
+      if (!button) return;
+      await signOut(auth);
+      location.replace("./admin-login.html");
+    });
+  </script>
+  <script src="./js/navigation.js"></script>
+</body>
+</html>

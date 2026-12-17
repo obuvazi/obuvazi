@@ -1,0 +1,97 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "products": {
+      ".read": true,
+      "$productId": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'chief_admin')",
+        "availability": {
+          ".validate": "newData.val() === 'available' || newData.val() === 'few' || newData.val() === 'out_of_stock'"
+        }
+      }
+    },
+    "categories": {
+      ".read": true,
+      ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'chief_admin')"
+    },
+    "settings": {
+      "deliveryRates": {
+        ".read": true,
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'chief_admin')",
+        ".validate": "newData.hasChildren(['kampala', 'central_region', 'other_uganda'])",
+        "kampala": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "central_region": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "other_uganda": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        }
+      },
+      "siteContact": {
+        ".read": true,
+        ".write": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'chief_admin')",
+        ".validate": "newData.hasChildren(['email', 'phone', 'whatsapp', 'social'])",
+        "email": {
+          ".validate": "newData.isString()"
+        },
+        "phone": {
+          ".validate": "newData.isString()"
+        },
+        "whatsapp": {
+          ".validate": "newData.isString()"
+        },
+        "social": {
+          ".validate": "newData.hasChildren(['instagram', 'x', 'pinterest', 'tiktok'])",
+          "instagram": {
+            ".validate": "newData.isString()"
+          },
+          "x": {
+            ".validate": "newData.isString()"
+          },
+          "pinterest": {
+            ".validate": "newData.isString()"
+          },
+          "tiktok": {
+            ".validate": "newData.isString()"
+          }
+        }
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && ((!data.exists() && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email && newData.child('role').val() === 'customer' && newData.child('active').val() === true) || (data.exists() && newData.child('uid').val() === data.child('uid').val() && newData.child('email').val() === data.child('email').val() && newData.child('role').val() === data.child('role').val() && newData.child('active').val() === data.child('active').val() && newData.child('phone').val() === data.child('phone').val() && newData.child('createdAt').val() === data.child('createdAt').val()))",
+        ".validate": "(!data.exists() && newData.hasChildren(['uid', 'name', 'email', 'role', 'active', 'createdAt']) && !newData.child('phone').exists()) || (data.exists() && newData.child('role').val() === data.child('role').val() && newData.child('uid').val() === data.child('uid').val() && newData.child('email').val() === data.child('email').val() && newData.child('active').val() === data.child('active').val() && newData.child('phone').val() === data.child('phone').val() && newData.child('createdAt').val() === data.child('createdAt').val())",
+        "email": {
+          ".validate": "auth != null && auth.uid === $uid && newData.val() === auth.token.email"
+        }
+      }
+    },
+    "carts": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$productId": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['quantity']) && newData.child('quantity').isNumber() && newData.child('quantity').val() >= 1 && newData.child('quantity').val() <= 99"
+        }
+      }
+    },
+    "wishlists": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$productId": {
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
+    "orders": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    }
+  }
+}

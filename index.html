@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="./favicon.ico" type="image/x-icon">
+    <meta charset="UTF-8"><script src="./js/theme.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obuvazi | Fashion and Lifestyle</title>
+    <meta name="description" content="Explore clothing, shoes, watches and accessories at Obuvazi.">
+    <meta name="theme-color" content="#FF5A1F">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Obuvazi">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./images/obuvazi-192.png">
+    <link rel="apple-touch-startup-image" href="./images/splash/obuvazi-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)">
+    <link rel="apple-touch-startup-image" href="./images/splash/obuvazi-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)">
+    <link rel="apple-touch-startup-image" href="./images/splash/obuvazi-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)">
+    <link rel="apple-touch-startup-image" href="./images/splash/obuvazi-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)">
+    <link rel="apple-touch-startup-image" href="./images/splash/obuvazi-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)">
+    <link rel="apple-touch-startup-image" href="./images/splash/obuvazi-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)">
+
+    <!-- Tailwind CSS -->
+    <link rel="stylesheet" href="./assets/css/app.css">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="./assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css">
+
+    <!-- AOS -->
+    <link rel="stylesheet" href="./assets/vendor/aos/aos.css">
+
+    <!-- SweetAlert2 -->
+    <script src="./assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
+    <script defer src="./js/pwa.js"></script>
+
+    <style>
+        :root {
+            --brand-orange: #EE7524;
+            --brand-orange-dark: #201A17;
+            --soft-blue: #FFF3E8;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            overflow-x: hidden;
+            background: #F7F4F1;
+        }
+
+        .desktop-sidebar {
+            width: 5rem;
+        }
+
+        .main-with-sidebar {
+            margin-left: 5rem;
+        }
+
+        .sidebar-link {
+            color: #CFC6BE;
+            transition: .2s ease;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            color: #fff;
+            background: rgba(255,255,255,.10);
+        }
+
+        .sidebar-link.active {
+            box-shadow: inset 3px 0 0 #FF9B4A;
+        }
+
+        .bottom-safe {
+            padding-bottom: 86px;
+        }
+
+        .product-card {
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(15,23,42,.08);
+        }
+
+        .product-image-wrap {
+            aspect-ratio: 1 / 1;
+            background: #EEE9E4;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .3s ease;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.03);
+        }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg,#E2DCD6 25%,#F7F4F1 50%,#E2DCD6 75%);
+            background-size: 200% 100%;
+            animation: skeleton 1.3s infinite;
+        }
+
+        @keyframes skeleton {
+            from { background-position: 200% 0; }
+            to { background-position: -200% 0; }
+        }
+
+        .filter-scroll {
+            scrollbar-width: none;
+        }
+
+        .filter-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .product-controls-sticky {
+            top: 4rem;
+        }
+
+        .fashion-hero {
+            background: linear-gradient(125deg, #201A17 0%, #38251A 55%, #EE7524 100%);
+        }
+
+        .fashion-banner {
+            height: 420px;
+        }
+
+        [data-banner-login][hidden] {
+            display: none !important;
+        }
+
+        .fashion-banner-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 700ms ease-in-out;
+        }
+
+        .fashion-banner-slide.is-active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .fashion-banner-copy {
+            position: absolute;
+            inset-inline: 0;
+            bottom: 0;
+            padding: 4rem 1.25rem 3rem;
+        }
+
+        .fashion-banner-controls {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            z-index: 20;
+        }
+
+        @media (min-width: 640px) {
+            .fashion-banner {
+                height: 440px;
+            }
+
+            .fashion-banner-controls {
+                top: auto;
+                right: 1.5rem;
+                bottom: 1rem;
+                left: auto;
+            }
+
+            .fashion-banner-copy {
+                padding: 4rem 2rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .fashion-banner {
+                height: 460px;
+            }
+
+            .fashion-banner-copy {
+                padding-inline: 2.5rem;
+            }
+        }
+
+        .search-panel {
+            background: rgba(15,23,42,.58);
+            -webkit-backdrop-filter: blur(5px);
+            backdrop-filter: blur(5px);
+        }
+
+        @media (max-width: 1023px) {
+            .desktop-sidebar {
+                display: none;
+            }
+
+            .main-with-sidebar {
+                margin-left: 0;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .bottom-safe {
+                padding-bottom: 0;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+
+            .fashion-banner-slide {
+                transition: none;
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="text-slate-900">
+<div class="min-h-screen">
+
+    <!-- =========================================================
+         DESKTOP SIDEBAR
+         ========================================================= -->
+    <aside class="desktop-sidebar fixed inset-y-0 left-0 z-50 hidden w-20 flex-col items-center bg-gradient-to-b from-blue-950 via-blue-900 to-blue-950 shadow-xl lg:flex">
+        <a href="index.html"
+           class="mt-6 mb-10 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-blue-950 shadow-lg focus-ring"
+           aria-label="Obuvazi home">
+            <img src="./images/obuvazi-symbol.png" alt="">
+        </a>
+
+        <nav class="flex w-full flex-1 flex-col gap-2 px-2" aria-label="Primary navigation">
+            <a href="index.html"
+               class="flex flex-col items-center gap-1 rounded-xl px-2 py-3 text-slate-300 hover:bg-white/10 hover:text-white focus-ring">
+                <i class="bi bi-house-door text-xl"></i>
+                <span class="text-[11px] font-semibold">Home</span>
+            </a>
+
+            <a href="index.html"
+               class="flex flex-col items-center gap-1 rounded-xl bg-white/15 px-2 py-3 text-white focus-ring"
+               aria-current="page">
+                <i class="bi bi-grid-fill text-xl"></i>
+                <span class="text-[11px] font-bold">Products</span>
+            </a>
+
+            <a href="profile.html"
+               class="flex flex-col items-center gap-1 rounded-xl px-2 py-3 text-slate-300 hover:bg-white/10 hover:text-white focus-ring">
+                <i class="bi bi-person-fill text-xl"></i>
+                <span class="text-[11px] font-semibold">Profile</span>
+            </a>
+        </nav>
+
+    </aside>
+
+    <!-- =========================================================
+         MAIN
+         ========================================================= -->
+    <div class="main-with-sidebar">
+
+        <!-- HEADER -->
+        <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+            <div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+
+                <a href="index.html" class="flex min-w-0 items-center gap-2 lg:hidden" aria-label="Obuvazi home">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-950 text-white">
+                        <img src="./images/obuvazi-symbol.png" alt="" class="h-full w-full object-cover">
+                    </span>
+                    <span class="truncate text-base font-black tracking-tight text-blue-950">OBUVAZI</span>
+                </a>
+
+                <a href="index.html" class="hidden min-w-0 items-center gap-2 lg:flex" aria-label="Obuvazi home">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-950">
+                        <img src="./images/obuvazi-symbol.png" alt="" class="h-full w-full object-cover">
+                    </span>
+                    <span class="truncate text-lg font-black tracking-tight text-blue-950">OBUVAZI</span>
+                </a>
+
+                <div class="ml-auto flex items-center gap-1 sm:gap-2">
+                    <a href="wishlist.html"
+                       class="relative hidden h-10 w-10 items-center justify-center rounded-full text-slate-600 hover:bg-blue-50 hover:text-blue-900 lg:flex"
+                       aria-label="Wishlist"
+                       data-wishlist-link>
+                        <i class="bi bi-heart text-lg"></i>
+                        <span id="wishlistCount"
+                              data-wishlist-count
+                              class="absolute -right-0.5 -top-0.5 hidden min-w-4 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-4 text-white">0</span>
+                    </a>
+
+                    <a href="cart.html"
+                              class="relative flex h-10 w-10 items-center justify-center rounded-full text-blue-800 hover:bg-blue-50 hover:text-blue-900"
+                       aria-label="Shopping cart">
+                        <i class="bi bi-cart3 text-lg"></i>
+                        <span id="cartCount"
+                              class="absolute -right-0.5 -top-0.5 hidden min-w-4 rounded-full bg-blue-700 px-1 text-center text-[10px] font-bold leading-4 text-white">0</span>
+                    </a>
+
+                    
+
+                </div>
+            </div>
+        </header>
+
+        <main class="bottom-safe">
+
+            <!-- PAGE HEADER -->
+            <section class="mx-auto max-w-7xl px-4 pb-5 pt-4 sm:px-6 sm:pt-6 lg:px-8" aria-labelledby="pageTitle">
+                <div id="fashionBanner" class="fashion-hero fashion-banner relative isolate overflow-hidden rounded-3xl text-white shadow-lg" role="region" aria-roledescription="carousel" aria-label="Featured fashion collections">
+                    <article data-banner-slide class="fashion-banner-slide is-active" role="group" aria-roledescription="slide" aria-label="1 of 3" aria-hidden="false">
+                        <img src="./images/homepage/fashion-hero-outfits-jewelry.jpg" alt="Models wearing statement outfits alongside jewelry, shoes, and accessories" class="h-full w-full object-cover object-center" fetchpriority="high" decoding="async">
+                        <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-slate-950/5"></div>
+                        <div class="fashion-banner-copy">
+                            <p class="text-xs font-bold uppercase tracking-[.18em] text-orange-200">The Obuvazi edit</p>
+                            <h1 id="pageTitle" class="mt-2 max-w-2xl text-2xl font-black tracking-tight text-white sm:text-4xl">Jewelry that completes your look.</h1>
+                            <p class="mt-2 max-w-2xl text-sm leading-6 text-white/90 sm:text-base">Discover standout jewelry, polished outfits, and the details that bring it all together.</p>
+                            <a href="login.html" data-banner-login hidden class="focus-ring mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-blue-950 hover:bg-orange-100">Login<i class="bi bi-box-arrow-in-right"></i></a>
+                        </div>
+                    </article>
+                    <article data-banner-slide class="fashion-banner-slide" role="group" aria-roledescription="slide" aria-label="2 of 3" aria-hidden="true" inert>
+                        <img src="./images/homepage/fashion-hero-new-arrivals.jpg" alt="A fashion collection of outfits, jewelry, bags, and sneakers with two models" class="h-full w-full object-cover object-center" loading="lazy" decoding="async">
+                        <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-slate-950/5"></div>
+                        <div class="fashion-banner-copy">
+                            <p class="text-xs font-bold uppercase tracking-[.18em] text-orange-200">Fresh finds, your way</p>
+                            <h2 class="mt-2 max-w-2xl text-2xl font-black tracking-tight text-white sm:text-4xl">Fresh outfits. Effortless style.</h2>
+                            <p class="mt-2 max-w-2xl text-sm leading-6 text-white/90 sm:text-base">Find everyday favorites, expressive accessories, and jewelry for every occasion.</p>
+                            <a href="login.html" data-banner-login hidden class="focus-ring mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-blue-950 hover:bg-orange-100">Login<i class="bi bi-box-arrow-in-right"></i></a>
+                        </div>
+                    </article>
+                    <article data-banner-slide class="fashion-banner-slide" role="group" aria-roledescription="slide" aria-label="3 of 3" aria-hidden="true" inert>
+                        <img src="./images/homepage/fashion-hero-statement-style.jpg" alt="Dark editorial display of statement outfits, jewelry, sneakers, and accessories" class="h-full w-full object-cover object-center" loading="lazy" decoding="async">
+                        <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-slate-950/5"></div>
+                        <div class="fashion-banner-copy">
+                            <p class="text-xs font-bold uppercase tracking-[.18em] text-orange-200">Make it yours</p>
+                            <h2 class="mt-2 max-w-2xl text-2xl font-black tracking-tight text-white sm:text-4xl">Details that make a statement.</h2>
+                            <p class="mt-2 max-w-2xl text-sm leading-6 text-white/90 sm:text-base">Explore jewelry, sneakers, and outfits chosen to help you stand out.</p>
+                            <a href="login.html" data-banner-login hidden class="focus-ring mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-blue-950 hover:bg-orange-100">Login<i class="bi bi-box-arrow-in-right"></i></a>
+                        </div>
+                    </article>
+                    <div class="fashion-banner-controls flex items-center gap-1 rounded-2xl bg-slate-950/60 p-1.5 backdrop-blur" role="group" aria-label="Slideshow controls">
+                        <button type="button" data-banner-previous class="focus-ring flex h-9 w-9 items-center justify-center rounded-xl text-white hover:bg-white/20" aria-label="Previous slide"><i class="bi bi-chevron-left"></i></button>
+                        <button type="button" data-banner-indicator aria-label="Show slide 1: Jewelry that completes your look" aria-pressed="true" class="focus-ring h-2 w-6 rounded-full bg-white transition-all"></button>
+                        <button type="button" data-banner-indicator aria-label="Show slide 2: Fresh outfits. Effortless style." aria-pressed="false" class="focus-ring h-2 w-2 rounded-full bg-white/60 transition-all"></button>
+                        <button type="button" data-banner-indicator aria-label="Show slide 3: Details that make a statement" aria-pressed="false" class="focus-ring h-2 w-2 rounded-full bg-white/60 transition-all"></button>
+                        <button type="button" data-banner-next class="focus-ring flex h-9 w-9 items-center justify-center rounded-xl text-white hover:bg-white/20" aria-label="Next slide"><i class="bi bi-chevron-right"></i></button>
+                        <button type="button" data-banner-toggle class="focus-ring flex h-9 w-9 items-center justify-center rounded-xl text-white hover:bg-white/20" aria-label="Pause slideshow" title="Pause slideshow"><i class="bi bi-pause-fill"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FILTER / SEARCH / SORT -->
+            <section id="productControls" class="sticky product-controls-sticky z-30 pb-6" aria-label="Product controls">
+                <div class="border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+
+                    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                        <div id="categoryFilters" class="filter-scroll flex gap-2 overflow-x-auto pb-1" aria-label="Product categories">
+                            <button type="button" data-category="All" aria-pressed="true"
+                                class="category-btn shrink-0 rounded-xl bg-blue-800 px-4 py-2.5 text-xs font-bold text-white shadow-sm">All</button>
+                            <div id="categoryOptions" class="flex gap-2">
+                                <span id="categoryStatus" class="shrink-0 px-2 py-2.5 text-xs text-slate-500" role="status">Loading categories...</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-2 sm:flex-row">
+                            <div class="relative min-w-0 sm:min-w-[230px]">
+                                <label for="productSearch" class="sr-only">Search products</label>
+                                <i class="bi bi-search pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input id="productSearch"
+                                       type="search"
+                                       autocomplete="off"
+                                       placeholder="Search styles and accessories..."
+                                       class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100">
+                            </div>
+
+                            <div>
+                                <label for="productFilter" class="sr-only">Filter products</label>
+                                <select id="productFilter"
+                                        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100">
+                                    <option value="all">All products</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="featured">Featured</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="sortProducts" class="sr-only">Sort products</label>
+                                <select id="sortProducts"
+                                        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100">
+                                    <option value="newest">Newest</option>
+                                    <option value="price-low">Price: Low to High</option>
+                                    <option value="price-high">Price: High to Low</option>
+                                    <option value="name">Name: A-Z</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
+                        <p id="resultsSummary" class="text-xs font-medium text-slate-500">Loading products...</p>
+                        <button id="clearFiltersBtn"
+                                type="button"
+                                class="hidden text-xs font-bold text-blue-800 hover:text-blue-950">
+                            Clear filters
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PRODUCT GRID -->
+            <section class="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8" aria-labelledby="productsGridHeading">
+                <h2 id="productsGridHeading" class="sr-only">Available products</h2>
+
+                <!-- Loading -->
+                <div id="productsLoading" class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+                    <div class="skeleton h-80 rounded-2xl"></div>
+                    <div class="skeleton h-80 rounded-2xl"></div>
+                    <div class="skeleton hidden h-80 rounded-2xl md:block"></div>
+                    <div class="skeleton hidden h-80 rounded-2xl lg:block"></div>
+                    <div class="skeleton h-80 rounded-2xl"></div>
+                    <div class="skeleton h-80 rounded-2xl"></div>
+                    <div class="skeleton hidden h-80 rounded-2xl md:block"></div>
+                    <div class="skeleton hidden h-80 rounded-2xl lg:block"></div>
+                </div>
+
+                <div id="productsGrid" class="hidden grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"></div>
+
+                <!-- Empty -->
+                <div id="productsEmpty" class="hidden rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-14 text-center">
+                    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-800">
+                        <i class="bi bi-search text-2xl"></i>
+                    </div>
+                    <h3 id="emptyTitle" class="mt-4 text-lg font-black text-slate-900">No products available right now.</h3>
+                    <p id="emptyText" class="mx-auto mt-2 max-w-md text-sm text-slate-500">Please check again later.</p>
+                    <button id="emptyClearBtn"
+                            type="button"
+                            class="mt-5 rounded-xl bg-blue-800 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-900">
+                        Clear filters
+                    </button>
+                </div>
+
+                <!-- Error -->
+                <div id="productsError" class="hidden rounded-2xl border border-red-200 bg-red-50 px-5 py-12 text-center">
+                    <i class="bi bi-exclamation-circle text-3xl text-red-600"></i>
+                    <h3 class="mt-3 text-lg font-black text-red-900">Unable to load the collection right now.</h3>
+                    <p class="mt-2 text-sm text-red-700">Please try again.</p>
+                    <button id="retryProductsBtn"
+                            type="button"
+                            class="mt-5 rounded-xl bg-blue-800 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-900">
+                        Try again
+                    </button>
+                </div>
+            </section>
+
+        </main> 
+
+        <!-- FOOTER -->
+        <footer class="bg-blue-950 text-slate-300">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+                <div class="grid gap-8 md:grid-cols-3">
+                    <div>
+                        <div class="flex items-center gap-2 text-white">
+                            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-blue-950">
+                                <img src="./images/obuvazi-symbol.png" alt="Obuvazi" class="h-8 w-8 object-contain">
+                            </span>
+                            <span class="text-lg font-black tracking-tight">OBUVAZI</span>
+                        </div>
+                        <p class="mt-4 max-w-md text-sm leading-6 text-blue-200">
+                            A fashion and lifestyle destination for clothing, shoes, watches and accessories.
+                        </p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-white">Navigation</h3>
+                        <ul class="mt-4 space-y-3 text-sm">
+                            <li><a href="index.html" class="hover:text-white">Home</a></li>
+                            <li><a href="index.html" class="hover:text-white">Products</a></li>
+                            <li><a href="profile.html" class="hover:text-white">Profile</a></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-white">Account</h3>
+                        <ul class="mt-4 space-y-3 text-sm">
+                            <li><a href="wishlist.html" class="hover:text-white">Wishlist</a></li>
+                            <li><a href="cart.html" class="hover:text-white">Cart</a></li>
+                            <li><a href="login.html" class="hover:text-white">Login</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mt-10 border-t border-blue-900 pt-6 text-xs text-blue-300">
+                    <p>&copy; <span id="copyrightYear">2026</span> Obuvazi. All rights reserved.</p>
+                </div>
+            </div>
+         <a href="policy.html" class="focus-ring hover:text-white font-semibold">Policies</a> </footer>
+    </div>
+
+    <!-- MOBILE/TABLET BOTTOM NAVIGATION -->
+    <nav class="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-200 bg-white/95 shadow-2xl backdrop-blur md:block lg:hidden"
+         aria-label="Mobile and tablet navigation">
+        <div class="mx-auto grid max-w-lg grid-cols-4">
+            <a href="index.html" class="flex flex-col items-center gap-1 px-2 py-3 text-slate-500 hover:text-blue-800" aria-label="Home">
+                <i class="bi bi-house-door text-lg"></i>
+                <span class="text-[11px] font-semibold">Home</span>
+            </a>
+            <a href="index.html" class="flex flex-col items-center gap-1 px-2 py-3 text-blue-800" aria-current="page" aria-label="Products">
+                <i class="bi bi-grid-fill text-lg"></i>
+                <span class="text-[11px] font-bold">Products</span>
+            </a>
+            <a href="wishlist.html" class="flex flex-col items-center gap-1 px-2 py-3 text-slate-500 hover:text-blue-800" aria-label="Wishlist" data-wishlist-link>
+                <span class="relative inline-flex">
+                    <i class="bi bi-heart text-lg"></i>
+                    <span data-wishlist-count class="absolute -right-2 -top-2 hidden min-w-4 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-4 text-white">0</span>
+                </span>
+                <span class="text-[11px] font-semibold">Wishlist</span>
+            </a>
+            <a href="profile.html" class="flex flex-col items-center gap-1 px-2 py-3 text-slate-500 hover:text-blue-800" aria-label="Profile">
+                <i class="bi bi-person text-lg"></i>
+                <span class="text-[11px] font-semibold">Profile</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- SEARCH MODAL -->
+    <!-- =========================================================
+         JAVASCRIPT
+         ========================================================= -->
+    <script type="module">
+        import { getAvailabilityLabel, getProductAvailability, isProductAvailable } from "./js/product-availability.js";
+        import { getOriginalPrice } from "./js/product-pricing.js";
+        import { matchesAudienceFilter } from "./js/product-audience.js";
+        import { getCartItemCount } from "./js/cart-count.js";
+        import { isCartProductPresent, updateCartToggleButton } from "./js/cart-toggle.js";
+        import { updateWishlistCountBadges } from "./js/wishlist-count.js";
+        const fashionBanner = document.getElementById("fashionBanner");
+        if (fashionBanner) {
+            const bannerSlides = Array.from(fashionBanner.querySelectorAll("[data-banner-slide]"));
+            const bannerIndicators = Array.from(fashionBanner.querySelectorAll("[data-banner-indicator]"));
+            const previousBannerButton = fashionBanner.querySelector("[data-banner-previous]");
+            const nextBannerButton = fashionBanner.querySelector("[data-banner-next]");
+            const toggleBannerButton = fashionBanner.querySelector("[data-banner-toggle]");
+            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            let activeBannerSlide = 0;
+            let manuallyPaused = reducedMotion;
+            let pointerPaused = false;
+            let focusPaused = false;
+            let manuallyResumed = false;
+
+            const isBannerPaused = () => manuallyPaused || (!manuallyResumed && (pointerPaused || focusPaused));
+
+            const updateBannerToggle = () => {
+                const paused = isBannerPaused();
+                const icon = toggleBannerButton.querySelector("i");
+                toggleBannerButton.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
+                toggleBannerButton.title = paused ? "Play slideshow" : "Pause slideshow";
+                icon.classList.toggle("bi-play-fill", paused);
+                icon.classList.toggle("bi-pause-fill", !paused);
+            };
+
+            const showBannerSlide = (index) => {
+                activeBannerSlide = (index + bannerSlides.length) % bannerSlides.length;
+                bannerSlides.forEach((slide, slideIndex) => {
+                    const isActive = slideIndex === activeBannerSlide;
+                    slide.classList.toggle("is-active", isActive);
+                    slide.setAttribute("aria-hidden", String(!isActive));
+                    slide.inert = !isActive;
+                });
+                bannerIndicators.forEach((indicator, indicatorIndex) => {
+                    const isActive = indicatorIndex === activeBannerSlide;
+                    indicator.setAttribute("aria-pressed", String(isActive));
+                    indicator.classList.toggle("w-6", isActive);
+                    indicator.classList.toggle("w-2", !isActive);
+                    indicator.classList.toggle("bg-white", isActive);
+                    indicator.classList.toggle("bg-white/60", !isActive);
+                });
+            };
+
+            previousBannerButton.addEventListener("click", () => showBannerSlide(activeBannerSlide - 1));
+            nextBannerButton.addEventListener("click", () => showBannerSlide(activeBannerSlide + 1));
+            bannerIndicators.forEach((indicator, index) => {
+                indicator.addEventListener("click", () => showBannerSlide(index));
+            });
+            toggleBannerButton.addEventListener("click", () => {
+                if (isBannerPaused()) {
+                    manuallyPaused = false;
+                    manuallyResumed = true;
+                } else {
+                    manuallyPaused = true;
+                    manuallyResumed = false;
+                }
+                updateBannerToggle();
+            });
+            fashionBanner.addEventListener("pointerenter", (event) => {
+                if (event.pointerType === "mouse") {
+                    pointerPaused = true;
+                    updateBannerToggle();
+                }
+            });
+            fashionBanner.addEventListener("pointerleave", (event) => {
+                if (event.pointerType === "mouse") {
+                    pointerPaused = false;
+                    manuallyResumed = false;
+                    updateBannerToggle();
+                }
+            });
+            fashionBanner.addEventListener("focusin", () => {
+                focusPaused = true;
+                updateBannerToggle();
+            });
+            fashionBanner.addEventListener("focusout", (event) => {
+                if (!fashionBanner.contains(event.relatedTarget)) {
+                    focusPaused = false;
+                    manuallyResumed = false;
+                    updateBannerToggle();
+                }
+            });
+            updateBannerToggle();
+            window.setInterval(() => {
+                if (!isBannerPaused() && !document.hidden) {
+                    showBannerSlide(activeBannerSlide + 1);
+                }
+            }, 6000);
+        }
+
+        // ========================================
+        // FIREBASE IMPORTS
+        // ========================================
+        import {
+            initializeApp
+        } from "./assets/js/firebase-client.js";
+
+        import {
+            getAuth,
+            onAuthStateChanged
+        } from "./assets/js/firebase-client.js";
+
+        import {
+            getDatabase,
+            ref,
+            get,
+            onValue,
+            set,
+            update,
+            remove,
+            runTransaction
+        } from "./assets/js/firebase-client.js";
+
+        // ========================================
+        // FIREBASE CONFIGURATION
+        // ========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyBQYGl9XsR_BTfqGSZ8nWyBSNpz0662UcI",
+            authDomain: "obuvazi-8d5ea.firebaseapp.com",
+            projectId: "obuvazi-8d5ea",databaseURL:"https://obuvazi-8d5ea-default-rtdb.firebaseio.com/",
+            storageBucket: "obuvazi-8d5ea.firebasestorage.app",
+            messagingSenderId: "467054256989",
+            appId: "1:467054256989:web:9e4f898cde6bb40aa97eb4",
+            measurementId: "G-MET5DBSCRG"
+        };
+
+        // ========================================
+        // FIREBASE INITIALIZATION
+        // ========================================
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // ========================================
+        // CLOUDINARY CONFIGURATION
+        // ========================================
+        const CLOUDINARY_CLOUD_NAME = "fpwbxuac";
+        const CLOUDINARY_UPLOAD_PRESET = "obuvazi";
+        const CLOUDINARY_UPLOAD_URL =
+            "https://api.cloudinary.com/v1_1/fpwbxuac/image/upload";
+
+        // Customer product browsing does not upload images.
+        // Product image URLs are read from products/ and should be Cloudinary URLs.
+
+        // ========================================
+        // GLOBAL STATE
+        // ========================================
+        let allProducts = [];
+        let catalogLoadError = false;
+        let activeCategories = [];
+        let currentUser = null;
+        let selectedCategory = "All";
+        let searchTerm = "";
+        let sortMode = "newest";
+        let productFilterMode = "all";
+        let wishlistMap = {};
+        let cartItems = {};
+        let cartListenerCleanup = null;
+        const requestedCategory = new URLSearchParams(window.location.search).get("category");
+
+        // ========================================
+        // DOM ELEMENTS
+        // ========================================
+        const productsLoading = document.getElementById("productsLoading");
+        const productsGrid = document.getElementById("productsGrid");
+        const productsEmpty = document.getElementById("productsEmpty");
+        const productsError = document.getElementById("productsError");
+        const emptyTitle = document.getElementById("emptyTitle");
+        const emptyText = document.getElementById("emptyText");
+        const resultsSummary = document.getElementById("resultsSummary");
+        const productSearch = document.getElementById("productSearch");
+        const productFilter = document.getElementById("productFilter");
+        const sortProducts = document.getElementById("sortProducts");
+        const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+        const emptyClearBtn = document.getElementById("emptyClearBtn");
+        const retryProductsBtn = document.getElementById("retryProductsBtn");
+        const cartCount = document.getElementById("cartCount");
+        const wishlistCount = document.getElementById("wishlistCount");
+        const profileLink = document.getElementById("profileLink");
+        const bannerLoginLinks = Array.from(document.querySelectorAll("[data-banner-login]"));
+        const profileLabel = document.getElementById("profileLabel");
+        const categoryFilters = document.getElementById("categoryFilters");
+        const categoryOptions = document.getElementById("categoryOptions");
+        const categoryStatus = document.getElementById("categoryStatus");
+
+        // ========================================
+        // UTILITY FUNCTIONS
+        // ========================================
+        function escapeHTML(value = "") {
+            return String(value)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function formatCurrency(value) {
+            const amount = Number(value);
+            if (!Number.isFinite(amount)) return "UGX 0";
+            return `UGX ${Math.round(amount).toLocaleString("en-UG")}`;
+        }
+
+        function getProductId(product) {
+            return String(product?.id || product?.key || "");
+        }
+
+        function getProductImage(product) {
+            if (!product || typeof product !== "object") return "";
+
+            const candidates = [];
+
+            const addCandidate = (value) => {
+                if (typeof value === "string" && value.trim()) {
+                    candidates.push(value.trim());
+                    return;
+                }
+                if (value && typeof value === "object") {
+                    // Support {url: "..."}, {secure_url: "..."}, etc.
+                    [value.secure_url, value.url, value.imageUrl, value.src]
+                        .forEach(addCandidate);
+                }
+            };
+
+            // Official project format: images: [Cloudinary URL, ...]
+            if (Array.isArray(product.images)) {
+                product.images.forEach(addCandidate);
+            } else if (product.images && typeof product.images === "object") {
+                Object.values(product.images).forEach(addCandidate);
+            }
+
+            // Compatibility with older product records.
+            [
+                product.image,
+                product.imageUrl,
+                product.imageURL,
+                product.photoURL,
+                product.thumbnail,
+                product.thumbnailUrl,
+                product.mainImage,
+                product.coverImage
+            ].forEach(addCandidate);
+
+            return candidates[0] || "";
+        }
+
+        function stockLabel(product) {
+            const availability = getProductAvailability(product);
+            return {
+                text: getAvailabilityLabel(product),
+                className: availability === "few"
+                    ? "text-amber-600"
+                    : availability === "out_of_stock"
+                        ? "text-red-600"
+                        : "text-emerald-600"
+            };
+        }
+
+        function showAlert(title, text, icon = "info") {
+            if (window.Swal) {
+                Swal.fire({
+                    title,
+                    text,
+                    icon,
+                    confirmButtonColor: "#EE7524"
+                });
+            }
+        }
+
+        function requireLogin(actionName) {
+            if (currentUser) return true;
+
+            if (window.Swal) {
+                Swal.fire({
+                    title: "Login required",
+                    text: `Please log in to ${actionName}.`,
+                    icon: "info",
+                    showCancelButton: true,
+                    confirmButtonText: "Login",
+                    cancelButtonText: "Not now",
+                    confirmButtonColor: "#EE7524"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = "login.html";
+                    }
+                });
+            }
+
+            return false;
+        }
+
+        function setCount(element, count) {
+            if (!element) return;
+
+            const safeCount = Math.max(0, Number(count) || 0);
+            if (element.hasAttribute("data-wishlist-count")) {
+                updateWishlistCountBadges(safeCount);
+                return;
+            }
+            element.textContent = safeCount > 99 ? "99+" : String(safeCount);
+            element.classList.toggle("hidden", safeCount === 0);
+        }
+
+        function updateCategoryButtons() {
+            document.querySelectorAll(".category-btn").forEach((button) => {
+                const active = button.dataset.category === selectedCategory;
+
+                button.classList.toggle("bg-blue-800", active);
+                button.classList.toggle("text-white", active);
+                button.classList.toggle("shadow-sm", active);
+
+                button.classList.toggle("bg-slate-100", !active);
+                button.classList.toggle("text-slate-600", !active);
+
+                button.setAttribute("aria-pressed", String(active));
+            });
+        }
+
+        function readActiveCategories(snapshot) {
+            if (!snapshot.exists()) return [];
+
+            const names = new Set();
+            return Object.values(snapshot.val() || {})
+                .filter((category) => category && category.active !== false)
+                .map((category) => String(category.name || "").trim())
+                .filter((name) => {
+                    const normalized = name.toLowerCase();
+                    if (!name || normalized === "all" || names.has(normalized)) return false;
+                    names.add(normalized);
+                    return true;
+                })
+                .sort((a, b) => a.localeCompare(b));
+        }
+
+        function renderCategoryButtons() {
+            const matchedCategory = activeCategories.find(
+                (category) =>
+                    category.toLowerCase() === requestedCategory?.trim().toLowerCase()
+            );
+
+            if (requestedCategory) {
+                selectedCategory = matchedCategory || "All";
+            } else if (
+                selectedCategory !== "All" &&
+                !activeCategories.includes(selectedCategory)
+            ) {
+                selectedCategory = "All";
+            }
+
+            categoryOptions.innerHTML = activeCategories
+                .map((category) => {
+                    const safeCategory = escapeHTML(category);
+                    return `<button type="button" data-category="${safeCategory}" aria-pressed="false" class="category-btn shrink-0 rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-800">${safeCategory}</button>`;
+                })
+                .join("");
+
+            categoryStatus.textContent = activeCategories.length
+                ? ""
+                : "No active categories";
+            categoryStatus.classList.toggle("hidden", activeCategories.length > 0);
+            updateCategoryButtons();
+        }
+
+        // ========================================
+        // AUTHENTICATION STATE
+        // ========================================
+        let authResolved = false;
+        let productsLoadStarted = false;
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            authResolved = true;
+            bannerLoginLinks.forEach((link) => {
+                link.hidden = Boolean(user);
+            });
+
+            if (user) {
+                if (profileLink) {
+                    profileLink.href = "profile.html";
+                    profileLink.setAttribute("aria-label", "Profile");
+                }
+                if (profileLabel) {
+                    profileLabel.textContent = user.displayName?.trim() || "Profile";
+                }
+
+                // Start the protected products read only AFTER Firebase
+                // Authentication has resolved. This prevents an initial
+                // unauthenticated read from being rejected by RTDB rules.
+                if (!productsLoadStarted) {
+                    productsLoadStarted = true;
+                    await loadProducts();
+                }
+
+                await Promise.all([
+                    loadWishlist(),
+                    startCartListener(user.uid)
+                ]);
+
+                renderProducts();
+            } else {
+                if (profileLink) profileLink.href = "login.html";
+                if (profileLabel) profileLabel.textContent = "Login";
+                if (profileLink) profileLink.setAttribute("aria-label", "Login");
+
+                wishlistMap = {};
+                cartItems = {};
+                setCount(wishlistCount, 0);
+                updateCartButtons();
+
+                if (cartListenerCleanup) {
+                    cartListenerCleanup();
+                    cartListenerCleanup = null;
+                }
+
+                setCount(cartCount, 0);
+
+                // If products are public in the database rules, they can still
+                // be loaded once authentication has resolved. If products are
+                // protected, keep the user on the normal login state instead
+                // of generating a Permission denied request.
+                if (!productsLoadStarted) {
+                    productsLoadStarted = true;
+                    await loadProducts();
+                }
+
+                renderProducts();
+            }
+        });
+
+        // ========================================
+        // LOAD PRODUCTS
+        // ========================================
+        async function loadProducts() {
+            catalogLoadError = false;
+            productsLoading.classList.remove("hidden");
+            productsGrid.classList.add("hidden");
+            productsGrid.style.display = "none";
+            productsEmpty.classList.add("hidden");
+            productsError.classList.add("hidden");
+            resultsSummary.textContent = "Loading products...";
+
+            try {
+                const [snapshot, categoriesSnapshot] = await Promise.all([
+                    get(ref(db, "products")),
+                    get(ref(db, "categories"))
+                ]);
+
+                if (!snapshot.exists()) {
+                    allProducts = [];
+                } else {
+                    const data = snapshot.val() || {};
+
+                    allProducts = Object.entries(data).map(([id, product]) => ({
+                        id,
+                        ...(product || {})
+                    }));
+                }
+
+                activeCategories = readActiveCategories(categoriesSnapshot);
+                renderCategoryButtons();
+                productsLoading.classList.add("hidden");
+                renderProducts();
+            } catch (error) {
+                console.error("Products loading error:", error);
+                catalogLoadError = true;
+                categoryStatus.textContent = "Categories could not be loaded.";
+                productsLoading.classList.add("hidden");
+                productsGrid.classList.add("hidden");
+                productsEmpty.classList.add("hidden");
+                productsError.classList.remove("hidden");
+                resultsSummary.textContent = "Products could not be loaded.";
+            }
+        }
+
+        // ========================================
+        // LOAD CART
+        // ========================================
+        async function startCartListener(uid) {
+            if (cartListenerCleanup) {
+                cartListenerCleanup();
+                cartListenerCleanup = null;
+            }
+
+            const cartRef = ref(db, `carts/${uid}`);
+
+            cartListenerCleanup = onValue(
+                cartRef,
+                (snapshot) => {
+                    cartItems = snapshot.val() || {};
+
+                    setCount(cartCount, getCartItemCount(cartItems));
+                    updateCartButtons();
+                },
+                (error) => {
+                    console.error("Cart listener error:", error);
+                    cartItems = {};
+                    setCount(cartCount, 0);
+                    updateCartButtons();
+                }
+            );
+        }
+
+        // ========================================
+        // LOAD WISHLIST
+        // ========================================
+        async function loadWishlist() {
+            if (!currentUser) {
+                wishlistMap = {};
+                setCount(wishlistCount, 0);
+                return;
+            }
+
+            try {
+                const snapshot = await get(
+                    ref(db, `wishlists/${currentUser.uid}`)
+                );
+
+                wishlistMap = snapshot.val() || {};
+
+                const count = Object.values(wishlistMap).filter(Boolean).length;
+                setCount(wishlistCount, count);
+            } catch (error) {
+                console.error("Wishlist loading error:", error);
+                wishlistMap = {};
+                setCount(wishlistCount, 0);
+            }
+        }
+
+        // ========================================
+        // SEARCH
+        // ========================================
+        productSearch?.addEventListener("input", () => {
+            searchTerm = productSearch.value.trim().toLowerCase();
+            renderProducts();
+        });
+
+
+        // ========================================
+        // CATEGORY FILTER
+        // ========================================
+        categoryFilters?.addEventListener("click", (event) => {
+            const button = event.target.closest(".category-btn");
+            if (button) {
+                selectedCategory = button.dataset.category || "All";
+                updateCategoryButtons();
+                renderProducts();
+            }
+        });
+
+        // ========================================
+        // SORTING
+        // ========================================
+        sortProducts?.addEventListener("change", () => {
+            sortMode = sortProducts.value;
+            renderProducts();
+        });
+
+        productFilter?.addEventListener("change", () => {
+            productFilterMode = productFilter.value;
+            renderProducts();
+        });
+
+        // ========================================
+        // FILTER PIPELINE
+        // ========================================
+        function getFilteredProducts() {
+            const availableCategoryNames = new Set(
+                activeCategories.map((category) => category.toLowerCase())
+            );
+            let filtered = allProducts.filter((product) =>
+                isProductAvailable(product) &&
+                availableCategoryNames.has(
+                    String(product.category || "").trim().toLowerCase()
+                )
+            );
+
+            if (selectedCategory !== "All") {
+                filtered = filtered.filter((product) =>
+                    String(product.category || "").trim().toLowerCase() ===
+                    selectedCategory.toLowerCase()
+                );
+            }
+
+            filtered = filtered.filter((product) =>
+                matchesAudienceFilter(product, productFilterMode)
+            );
+
+            if (searchTerm) {
+                filtered = filtered.filter((product) => {
+                    const name = String(product.name || "").toLowerCase();
+                    const category = String(product.category || "").toLowerCase();
+                    const description = String(product.description || "").toLowerCase();
+                    const audience = String(product.audience || "").toLowerCase();
+
+                    return (
+                        name.includes(searchTerm) ||
+                        category.includes(searchTerm) ||
+                        description.includes(searchTerm) ||
+                        audience.includes(searchTerm)
+                    );
+                });
+            }
+
+            switch (sortMode) {
+                case "price-low":
+                    filtered.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+                    break;
+
+                case "price-high":
+                    filtered.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+                    break;
+
+                case "name":
+                    filtered.sort((a, b) =>
+                        String(a.name || "").localeCompare(String(b.name || ""))
+                    );
+                    break;
+
+                case "newest":
+                default:
+                    filtered.sort(
+                        (a, b) =>
+                            Number(b.createdAt || 0) - Number(a.createdAt || 0)
+                    );
+                    break;
+            }
+
+            return filtered;
+        }
+
+        // ========================================
+        // RENDER PRODUCTS
+        // ========================================
+        function renderProducts() {
+            if (catalogLoadError) return;
+
+            if (!allProducts.length) {
+                productsGrid.classList.add("hidden");
+                productsGrid.style.display = "none";
+                productsEmpty.classList.remove("hidden");
+                emptyTitle.textContent = activeCategories.length
+                    ? "No products available right now."
+                    : "Our collection is being updated.";
+                emptyText.textContent = activeCategories.length
+                    ? "Please check again later."
+                    : "New styles are coming soon.";
+                resultsSummary.textContent = "0 products";
+                clearFiltersBtn.classList.add("hidden");
+                return;
+            }
+
+            const filtered = getFilteredProducts();
+
+            productsGrid.innerHTML = "";
+
+            if (!filtered.length) {
+                productsGrid.classList.add("hidden");
+                productsGrid.style.display = "none";
+                productsEmpty.classList.remove("hidden");
+
+                if (!activeCategories.length) {
+                    emptyTitle.textContent = "Our collection is being updated.";
+                    emptyText.textContent = "New styles are coming soon.";
+                } else if (searchTerm) {
+                    emptyTitle.textContent = "No products match your search.";
+                    emptyText.textContent = "Try another product name, category or description.";
+                } else if (selectedCategory !== "All") {
+                    emptyTitle.textContent = "No products found in this category.";
+                    emptyText.textContent = "Try another category or view all products.";
+                } else if (productFilterMode !== "all") {
+                    emptyTitle.textContent = productFilterMode === "featured"
+                        ? "No featured products found."
+                        : `No ${productFilterMode} products found.`;
+                    emptyText.textContent = "Try another filter or view all products.";
+                } else {
+                    emptyTitle.textContent = "No products available right now.";
+                    emptyText.textContent = "Please check again later.";
+                }
+
+                resultsSummary.textContent = "0 products";
+                clearFiltersBtn.classList.toggle(
+                    "hidden",
+                    !activeCategories.length ||
+                        (!searchTerm && selectedCategory === "All" &&
+                            sortMode === "newest" && productFilterMode === "all")
+                );
+                return;
+            }
+
+            productsEmpty.classList.add("hidden");
+            productsGrid.classList.remove("hidden");
+            productsGrid.style.display = "grid";
+
+            productsGrid.innerHTML = filtered
+                .map((product) => createProductCard(product))
+                .join("");
+            updateCartButtons();
+
+            resultsSummary.textContent =
+                `${filtered.length} product${filtered.length === 1 ? "" : "s"}`;
+
+            const filtersActive =
+                selectedCategory !== "All" ||
+                Boolean(searchTerm) ||
+                sortMode !== "newest" ||
+                productFilterMode !== "all";
+
+            clearFiltersBtn.classList.toggle("hidden", !filtersActive);
+
+            if (window.AOS) AOS.refresh();
+        }
+
+        function createProductCard(product) {
+            const id = getProductId(product);
+            const name = String(product.name || "Unnamed product");
+            const category = String(product.category || "Product");
+            const image = getProductImage(product);
+            const price = formatCurrency(product.price);
+            const originalPriceAmount = getOriginalPrice(product.price, product.originalPrice);
+            const originalPriceMarkup = originalPriceAmount === null
+                ? ""
+                : `<del class="line-through text-xs font-semibold text-slate-400"><span class="sr-only">Original price: </span>${formatCurrency(originalPriceAmount)}</del>`;
+            const stock = stockLabel(product);
+            const available = isProductAvailable(product);
+            const inWishlist = Boolean(wishlistMap[id]);
+
+            const safeId = escapeHTML(id);
+            const safeName = escapeHTML(name);
+            const safeCategory = escapeHTML(category);
+
+            const imageMarkup = image
+                ? `<img src="${escapeHTML(image)}"
+                        alt="${safeName}"
+                        class="product-image"
+                        loading="lazy"
+                        decoding="async"
+                        onerror="this.onerror=null; this.style.display='none'; const fallback=this.parentElement.querySelector('.image-fallback'); if(fallback) fallback.classList.remove('hidden');">`
+                : "";
+
+            return `
+                <article class="product-card group overflow-hidden rounded-2xl border border-slate-200 bg-white">
+
+                    <div class="relative product-image-wrap overflow-hidden">
+                        <a href="product.html?id=${encodeURIComponent(id)}"
+                           class="block h-full w-full"
+                           aria-label="View details for ${safeName}">
+                            ${imageMarkup}
+                            <div class="${image ? "hidden " : ""}image-fallback absolute inset-0 flex h-full w-full items-center justify-center bg-slate-100 text-slate-400">
+                                <div class="text-center">
+                                    <i class="bi bi-image text-3xl"></i>
+                                    <p class="mt-1 text-xs font-semibold">No image</p>
+                                </div>
+                            </div>
+                        </a>
+
+                        <button type="button"
+                            data-wishlist-id="${safeId}"
+                            aria-label="${inWishlist ? "Remove from wishlist" : "Add to wishlist"}"
+                            aria-pressed="${inWishlist ? "true" : "false"}"
+                            class="wishlist-btn absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md transition hover:text-red-600">
+                            <i class="bi ${inWishlist ? "bi-heart-fill text-red-600" : "bi-heart"}"></i>
+                        </button>
+
+                        ${product.featured === true ? `
+                            <span class="absolute left-2 top-2 rounded-full bg-blue-800 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+                                Featured
+                            </span>
+                        ` : ""}
+                    </div>
+
+                    <div class="p-3 sm:p-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wide text-blue-700 sm:text-xs">
+                            ${safeCategory}
+                        </p>
+
+                        <a href="product.html?id=${encodeURIComponent(id)}" class="mt-1 block">
+                            <h3 class="line-clamp-2 min-h-[2.5rem] text-sm font-bold text-slate-900 hover:text-blue-800 sm:text-base">
+                                ${safeName}
+                            </h3>
+                        </a>
+
+                        <div class="mt-3 flex items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-baseline gap-x-2">
+                                ${originalPriceMarkup}
+                                <span class="text-sm font-black text-blue-800 sm:text-base">${price}</span>
+                            </div>
+                            <span class="text-[10px] font-bold ${stock.className} sm:text-xs">${stock.text}</span>
+                        </div>
+
+                        <button type="button"
+                            data-cart-id="${safeId}"
+                            ${available || isCartProductPresent(cartItems, id) ? "" : "disabled"}
+                            class="cart-btn mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-800 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-blue-900 disabled:cursor-not-allowed disabled:bg-slate-300 sm:text-sm">
+                            <i class="bi ${available ? "bi-cart-plus" : "bi-x-circle"}"></i>
+                            ${available ? "ADD TO CART" : "OUT OF STOCK"}
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+
+        function updateCartButtons() {
+            document.querySelectorAll(".cart-btn").forEach((button) => {
+                const productId = button.dataset.cartId;
+                const product = allProducts.find(
+                    (entry) => getProductId(entry) === productId
+                );
+                const inCart = isCartProductPresent(cartItems, productId);
+
+                updateCartToggleButton(button, inCart, {
+                    productName: product?.name || "product"
+                });
+                button.disabled = button.dataset.busy === "true" ||
+                    (!isProductAvailable(product) && !inCart);
+            });
+        }
+
+        // ========================================
+        // CART FUNCTIONS
+        // ========================================
+        async function toggleCartItem(productId, button) {
+            if (!requireLogin("add items to your cart")) return;
+
+            const product = allProducts.find(
+                (item) => getProductId(item) === String(productId)
+            );
+
+            if (!product) {
+                showAlert("Product unavailable", "This product could not be found.", "error");
+                return;
+            }
+
+            button.dataset.busy = "true";
+            button.disabled = true;
+            try {
+                const itemRef = ref(db, `carts/${currentUser.uid}/${productId}`);
+                const snapshot = await get(itemRef);
+                const existing = snapshot.val() || {};
+
+                if (isCartProductPresent({ [productId]: existing }, productId)) {
+                    await remove(itemRef);
+                    delete cartItems[productId];
+                    updateCartButtons();
+                    setCount(cartCount, getCartItemCount(cartItems));
+                    showAlert(
+                        "Removed from cart",
+                        `${product.name || "Product"} was removed from your cart.`,
+                        "success"
+                    );
+                    return;
+                }
+
+                if (!isProductAvailable(product)) {
+                    showAlert("Out of stock", "This product is currently unavailable.", "info");
+                    return;
+                }
+
+                const cartItem = {
+                    productId: String(productId),
+                    name: product.name || "Unnamed product",
+                    price: Number(product.price) || 0,
+                    image: getProductImage(product),
+                    quantity: 1,
+                    addedAt: existing.addedAt || Date.now()
+                };
+
+                await set(itemRef, cartItem);
+                cartItems[productId] = cartItem;
+                updateCartButtons();
+                setCount(cartCount, getCartItemCount(cartItems));
+
+                showAlert(
+                    "Added to cart",
+                    `${product.name || "Product"} was added to your cart.`,
+                    "success"
+                );
+            } catch (error) {
+                console.error("Cart update error:", error);
+                showAlert(
+                    "Could not update cart",
+                    "Please try again.",
+                    "error"
+                );
+            } finally {
+                delete button.dataset.busy;
+                updateCartButtons();
+            }
+        }
+
+        // ========================================
+        // WISHLIST FUNCTIONS
+        // ========================================
+        async function toggleWishlist(productId) {
+            if (!requireLogin("manage your wishlist")) return;
+
+            const id = String(productId);
+            const itemRef = ref(db, `wishlists/${currentUser.uid}/${id}`);
+            const exists = Boolean(wishlistMap[id]);
+
+            try {
+                if (exists) {
+                    await remove(itemRef);
+                    delete wishlistMap[id];
+                    setCount(
+                        wishlistCount,
+                        Object.values(wishlistMap).filter(Boolean).length
+                    );
+                    showAlert("Removed from wishlist", "The product was removed from your wishlist.", "success");
+                } else {
+                    await set(itemRef, true);
+                    wishlistMap[id] = true;
+                    setCount(
+                        wishlistCount,
+                        Object.values(wishlistMap).filter(Boolean).length
+                    );
+                    showAlert("Added to wishlist", "The product was added to your wishlist.", "success");
+                }
+
+                updateWishlistButtons();
+            } catch (error) {
+                console.error("Wishlist update error:", error);
+                showAlert(
+                    "Wishlist update failed",
+                    "Please try again.",
+                    "error"
+                );
+            }
+        }
+
+        function updateWishlistButtons() {
+            document.querySelectorAll(".wishlist-btn").forEach((button) => {
+                const id = button.dataset.wishlistId;
+                const active = Boolean(wishlistMap[id]);
+
+                button.innerHTML = active
+                    ? '<i class="bi bi-heart-fill text-red-600"></i>'
+                    : '<i class="bi bi-heart"></i>';
+
+                button.setAttribute(
+                    "aria-label",
+                    active ? "Remove from wishlist" : "Add to wishlist"
+                );
+
+                button.setAttribute("aria-pressed", String(active));
+            });
+        }
+
+        // ========================================
+        // PRODUCT CARD EVENTS
+        // ========================================
+        document.addEventListener("click", (event) => {
+            const cartButton = event.target.closest(".cart-btn");
+            if (cartButton) {
+                event.preventDefault();
+                toggleCartItem(cartButton.dataset.cartId, cartButton);
+                return;
+            }
+
+            const wishlistButton = event.target.closest(".wishlist-btn");
+            if (wishlistButton) {
+                event.preventDefault();
+                toggleWishlist(wishlistButton.dataset.wishlistId);
+            }
+        });
+
+        // ========================================
+        // PRODUCT DETAILS
+        // ========================================
+        // Product cards link to the existing product.html?id=PRODUCT_ID page.
+        // No product details system is duplicated here.
+
+        // ========================================
+        // CLEAR FILTERS
+        // ========================================
+        function clearFilters() {
+            selectedCategory = "All";
+            searchTerm = "";
+            sortMode = "newest";
+            productFilterMode = "all";
+
+            productSearch.value = "";
+            sortProducts.value = "newest";
+            productFilter.value = "all";
+
+            updateCategoryButtons();
+            renderProducts();
+        }
+
+        clearFiltersBtn?.addEventListener("click", clearFilters);
+        emptyClearBtn?.addEventListener("click", clearFilters);
+
+        retryProductsBtn?.addEventListener("click", loadProducts);
+
+        // ========================================
+        // URL CATEGORY FILTER
+        // ========================================
+        updateCategoryButtons();
+
+        window.scrollTo({
+            top: 0,
+            left: 0,
+            behavior: "instant"
+        });
+
+        // ========================================
+        // AOS INITIALIZATION
+        // ========================================
+        if (window.AOS) {
+            AOS.init({
+                duration: 550,
+                once: true,
+                offset: 50,
+                disable: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            });
+        }
+
+        // ========================================
+        // ERROR HANDLING / INITIALIZATION
+        // ========================================
+        const copyrightYear = document.getElementById("copyrightYear");
+        if (copyrightYear) {
+            copyrightYear.textContent = new Date().getFullYear();
+        }
+
+        // Products are intentionally NOT loaded here.
+        // Firebase Authentication must resolve first.
+    </script>
+  <script type="module" src="./js/site-footer.js"></script>
+  <script type="module" src="./js/whatsapp-float.js"></script>
+  <script src="./js/navigation.js"></script>
+</body>
+</html>

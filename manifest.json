@@ -1,0 +1,65 @@
+{
+  "id": "obuvazi-pwa",
+  "name": "Obuvazi",
+  "short_name": "Obuvazi",
+  "description": "Shop clothing, shoes, watches and accessories from Obuvazi.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "browser"],
+  "theme_color": "#FF5A1F",
+  "background_color": "#0C0D0F",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["shopping", "commerce", "lifestyle"],
+  "screenshots": [
+    {
+      "src": "./screenshots/obuvazi-mobile.png",
+      "sizes": "538x1165",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Obuvazi sign-in on mobile"
+    },
+    {
+      "src": "./screenshots/obuvazi-desktop.png",
+      "sizes": "1800x1125",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Obuvazi storefront on desktop"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Browse Products",
+      "short_name": "Products",
+      "url": "./index.html",
+      "icons": [{ "src": "./images/obuvazi-symbol.png", "sizes": "512x512", "type": "image/png" }]
+    }
+  ],
+  "icons": [
+    {
+      "src": "./images/obuvazi-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./images/obuvazi-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./images/obuvazi-logo.jpg",
+      "sizes": "768x768",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "./images/obuvazi-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
