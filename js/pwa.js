@@ -19,7 +19,7 @@
     button.id = 'obuvazi-install-button';
     button.setAttribute('role', 'region');
     button.setAttribute('aria-label', `Install ${APP_NAME}`);
-    button.className = 'fixed bottom-5 left-1/2 z-50 hidden w-[min(92vw,26rem)] -translate-x-1/2 flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-4 text-left shadow-[0_2rem_3rem_rgba(15,23,42,0.18)] transition-all duration-300 md:left-auto md:right-5 md:translate-x-0';
+    button.className = 'fixed left-1/2 top-1/2 z-50 hidden w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-4 text-left shadow-[0_2rem_3rem_rgba(15,23,42,0.18)] transition-all duration-300 md:top-auto md:bottom-5 md:translate-y-0';
     button.hidden = true;
     button.innerHTML = `
       <div class="flex items-start justify-between gap-3">
