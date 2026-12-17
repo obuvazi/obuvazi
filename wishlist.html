@@ -756,12 +756,6 @@ function renderProductCard(product) {
             </div>
 
 
-            <span
-                class="absolute right-2 top-2 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-slate-600 shadow-sm"
-            >
-                ${category}
-            </span>
-
         </div>
 
     </a>
@@ -770,10 +764,11 @@ function renderProductCard(product) {
     <div class="p-3 sm:p-4">
 
 
-        <a
-            href="product.html?id=${encodeURIComponent(id)}"
-            class="focus-ring block rounded"
-        >
+        <p class="text-[10px] font-bold uppercase tracking-wide text-blue-700 sm:text-xs">
+            ${category}
+        </p>
+
+        <a href="product.html?id=${encodeURIComponent(id)}" class="focus-ring mt-1 block rounded">
 
             <h2
                 class="line-clamp-2 min-h-[2.5rem] text-sm font-black leading-5 text-blue-950 sm:text-base"
@@ -784,7 +779,7 @@ function renderProductCard(product) {
         </a>
 
 
-        <div class="mt-2 flex flex-wrap items-baseline gap-x-2">
+        <div class="mt-2 flex flex-wrap items-baseline justify-between gap-x-2">
 
             ${
                 originalPrice
@@ -796,29 +791,11 @@ function renderProductCard(product) {
             >
                 ${price}
             </span>
+            <span class="text-[10px] font-bold ${available ? "text-emerald-600" : "text-red-600"} sm:text-xs">
+                ${stock}
+            </span>
 
         </div>
-
-
-        <p
-            class="mt-1 text-xs font-semibold ${
-                available
-                    ? "text-emerald-600"
-                    : "text-red-600"
-            }"
-        >
-
-            <i
-                class="bi ${
-                    available
-                        ? "bi-check-circle"
-                        : "bi-x-circle"
-                } mr-1"
-            ></i>
-
-            ${stock}
-
-        </p>
 
 
         <div
