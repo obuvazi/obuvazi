@@ -107,6 +107,7 @@ const firebaseConfig = {
 import { initializeApp } from "./assets/js/firebase-client.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateProfile } from "./assets/js/firebase-client.js";
 import { getDatabase, ref, get, set, update, push, remove, onValue } from "./assets/js/firebase-client.js";
+import { getFunctions, httpsCallable } from "./assets/js/firebase-client.js";
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
@@ -191,7 +192,10 @@ const renderProducts=()=>{
     <option value="out_of_stock" ${availability==="out_of_stock"?"selected":""}>Out of stock</option>
    </select>
   </label>
-  <a href="admin-edit-product.html?id=${encodeURIComponent(id)}" class="rounded-lg border px-3 py-2 font-semibold">Edit</a>
+  <div class="flex items-center gap-2">
+   <a href="admin-edit-product.html?id=${encodeURIComponent(id)}" class="rounded-lg border px-3 py-2 font-semibold">Edit</a>
+   <button type="button" data-delete-product="${escapeHTML(id)}" data-product-name="${escapeHTML(p.name||"this product")}" class="rounded-lg border border-red-200 px-3 py-2 font-semibold text-red-700">Delete</button>
+  </div>
  </div>`;
  }).join("") || `<div class="p-6 text-center text-slate-500">No products found.</div>`;
 };
@@ -211,6 +215,35 @@ productList.addEventListener("change",async event=>{
   await Swal.fire({icon:"error",title:"Availability was not updated",text:"Check your connection and permissions, then try again.",confirmButtonColor:"#EE7524"});
  }finally{select.disabled=false;}
 });
+ productList.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-delete-product]");
+  if(!button)return;
+  const productId=button.dataset.deleteProduct;
+  const productName=button.dataset.productName;
+  const confirmed=await Swal.fire({
+   icon:"warning",
+   title:"Delete product?",
+   text:`${productName} and all of its images will be permanently removed.`,
+   showCancelButton:true,
+   confirmButtonText:"Delete permanently",
+   cancelButtonText:"Cancel",
+   confirmButtonColor:"#DC2626",
+   reverseButtons:true
+  });
+  if(!confirmed.isConfirmed)return;
+  button.disabled=true;
+  button.textContent="Deleting...";
+  try{
+   const functions=getFunctions(app,"us-central1");
+   await httpsCallable(functions,"deleteProduct")({productId});
+   await Swal.fire({icon:"success",title:"Product deleted",text:"The product and its images were removed.",confirmButtonColor:"#EE7524"});
+  }catch(error){
+   console.error("Product deletion failed:",error);
+   await Swal.fire({icon:"error",title:"Unable to delete product",text:error.message||"Check permissions and try again.",confirmButtonColor:"#EE7524"});
+   button.disabled=false;
+   button.textContent="Delete";
+  }
+ });
 async function initPage(){}
 
 </script>

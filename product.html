@@ -83,6 +83,15 @@ html {
     background: #94a3b8;
     border-radius: 999px;
 }
+.gallery-scroll {
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.gallery-scroll .product-thumbnail {
+    scroll-snap-align: start;
+}
 
 .focus-ring:focus-visible {
     outline: 3px solid rgba(37, 99, 235, .35);
@@ -371,7 +380,7 @@ html {
 
                     <div
                         id="thumbnailContainer"
-                        class="gallery-scroll flex gap-3 overflow-x-auto pb-2"
+                        class="gallery-scroll flex max-w-full gap-3 overflow-x-auto pb-2 scroll-smooth"
                     >
                     </div>
 
@@ -987,7 +996,7 @@ function getImages(product) {
 
     return [
         ...new Set(result)
-    ];
+    ].slice(0, 3);
 
 }
 

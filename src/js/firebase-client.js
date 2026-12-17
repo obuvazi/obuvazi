@@ -37,6 +37,10 @@ export {
   updateProfile
 } from "firebase/auth";
 export {
+  getFunctions,
+  httpsCallable
+} from "firebase/functions";
+export {
   equalTo,
   get,
   getDatabase,
