@@ -98,7 +98,7 @@ const firebaseConfig = {
 };
 import { initializeApp } from "./assets/js/firebase-client.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateProfile } from "./assets/js/firebase-client.js";
-import { getDatabase, ref, get, set, update, push } from "./assets/js/firebase-client.js";
+import { getDatabase, ref, get, set, update, push, remove } from "./assets/js/firebase-client.js";
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
@@ -184,16 +184,24 @@ async function render() {
   const categories = values(snapshot).sort((a, b) =>
     String(a.name || "").localeCompare(String(b.name || ""))
   );
+  const productsSnapshot = await get(ref(db, "products"));
+  const products = values(productsSnapshot);
 
   categoryList.innerHTML = categories.map(category => {
     const active = category.active !== false;
+    const categoryName = String(category.name || "").trim();
+    const productCount = products.filter(product =>
+      String(product.category || "").trim().toLowerCase() === categoryName.toLowerCase()
+    ).length;
+    const used = productCount > 0;
     return `<div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div class="min-w-0"><b class="break-words">${escapeHTML(category.name || "Unnamed")}</b>
-        <p class="text-xs ${active ? "text-emerald-700" : "text-slate-500"}">${active ? "Active on storefront" : "Archived"}</p>
+        <p class="text-xs ${active ? "text-emerald-700" : "text-slate-500"}">${active ? "Active on storefront" : "Archived"}${used ? ` - Used by ${productCount} product${productCount === 1 ? "" : "s"}` : " - Unused"}</p>
       </div>
       <div class="flex shrink-0 gap-2">
         <button type="button" data-edit-category="${escapeHTML(category._key)}" class="rounded-lg border px-3 py-2 text-sm font-bold">Edit</button>
         <button type="button" data-toggle-category="${escapeHTML(category._key)}" class="rounded-lg border px-3 py-2 text-sm font-bold ${active ? "text-amber-700" : "text-emerald-700"}">${active ? "Archive" : "Activate"}</button>
+        <button type="button" data-delete-category="${escapeHTML(category._key)}" class="rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:cursor-not-allowed disabled:opacity-40" ${used ? 'disabled title="Category is used by products"' : ""}>Delete</button>
       </div>
     </div>`;
   }).join("") || '<p class="p-6 text-slate-500">No categories found. Add clothing, shoes, watches or accessories to get started.</p>';
@@ -269,6 +277,59 @@ async function render() {
         await render();
       } catch (error) {
         showCategoryError(error, active ? "archive" : "activate");
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-delete-category]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (button.disabled) return;
+      const category = categories.find(item => item._key === button.dataset.deleteCategory);
+      if (!category) return;
+
+      const result = await Swal.fire({
+        title: "Delete category permanently?",
+        text: `Delete "${category.name}"? This only works if no products use this category.`,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Delete",
+        cancelButtonText: "Cancel",
+        confirmButtonColor: "#DC2626",
+        reverseButtons: true
+      });
+      if (!result.isConfirmed) return;
+
+      button.disabled = true;
+      button.textContent = "Deleting...";
+      try {
+        const latestProducts = values(await get(ref(db, "products")));
+        const categoryName = String(category.name || "").trim();
+        const usedBy = latestProducts.filter(product =>
+          String(product.category || "").trim().toLowerCase() === categoryName.toLowerCase()
+        );
+        if (usedBy.length) {
+          await Swal.fire({
+            icon: "warning",
+            title: "Category is in use",
+            text: `This category is used by ${usedBy.length} product${usedBy.length === 1 ? "" : "s"} and cannot be deleted.`,
+            confirmButtonColor: "#EE7524"
+          });
+          await render();
+          return;
+        }
+
+        await remove(ref(db, `categories/${category._key}`));
+        await Swal.fire({
+          icon: "success",
+          title: "Category deleted",
+          text: "The unused category was removed.",
+          confirmButtonColor: "#EE7524"
+        });
+        await render();
+      } catch (error) {
+        showCategoryError(error, "delete");
+        button.disabled = false;
+        button.textContent = "Delete";
       }
     });
   });
