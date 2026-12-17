@@ -1366,10 +1366,11 @@ onAuthStateChanged(
 
     currentUser = user || null;
 
-    cartSummary.textContent = "0";
-
-    wishlistSummary.textContent = "0";
-    updateWishlistCountBadges(0);
+    const cachedCart = readOfflineValue(`cart:${user?.uid || ""}`, {});
+    const cachedWishlist = readOfflineValue(`wishlist:${user?.uid || ""}`, {});
+    cartSummary.textContent = String(getCartItemCount(cachedCart));
+    wishlistSummary.textContent = String(Object.values(cachedWishlist).filter(Boolean).length);
+    updateWishlistCountBadges(Object.values(cachedWishlist).filter(Boolean).length);
 
 
     /* User not logged in */
@@ -1662,6 +1663,15 @@ profileForm.onsubmit =
 
     }
 
+    if (navigator.onLine === false) {
+      await alertBox(
+        "You're offline",
+        "Profile changes require an internet connection.",
+        "warning"
+      );
+      return;
+    }
+
 
     saveProfileBtn.disabled = true;
 
@@ -1777,6 +1787,16 @@ photoInput.onchange =
 
       return;
 
+    }
+
+    if (navigator.onLine === false) {
+      event.target.value = "";
+      await alertBox(
+        "You're offline",
+        "Profile photo changes require an internet connection.",
+        "warning"
+      );
+      return;
     }
 
 
@@ -1992,6 +2012,8 @@ function startCartListener(uid){
 
       const data =
         snapshot.val() || {};
+      writeOfflineSnapshot(`wishlist:${uid}`, data);
+      writeOfflineSnapshot(`cart:${uid}`, data);
 
 
       const total = getCartItemCount(data);
@@ -2010,7 +2032,8 @@ function startCartListener(uid){
         error
       );
 
-      cartSummary.textContent = "0";
+      const cached = readOfflineValue(`cart:${uid}`, {});
+      cartSummary.textContent = String(getCartItemCount(cached));
 
     }
 
@@ -2060,8 +2083,10 @@ function startWishlistListener(uid){
         error
       );
 
-      wishlistSummary.textContent = "0";
-      updateWishlistCountBadges(0);
+      const cached = readOfflineValue(`wishlist:${uid}`, {});
+      const total = Object.values(cached).filter(Boolean).length;
+      wishlistSummary.textContent = String(total);
+      updateWishlistCountBadges(total);
 
     }
 

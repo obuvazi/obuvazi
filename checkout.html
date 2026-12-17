@@ -248,6 +248,10 @@
 
     whatsappButton.addEventListener("click", async () => {
       if (!currentUser || whatsappButton.disabled) return;
+      if (navigator.onLine === false) {
+        showStatus("Checkout requires an internet connection. Your cart remains saved locally.", true);
+        return;
+      }
       const name = document.getElementById("customerName").value.trim();
       const address = document.getElementById("deliveryAddress").value.trim();
       if (!name || !address) {

@@ -50,7 +50,7 @@
 
     const status = document.createElement('div');
     status.id = 'obuvazi-network-status';
-    status.className = 'fixed left-1/2 top-4 z-[60] hidden -translate-x-1/2 rounded-full border border-slate-200 bg-white/90 px-3 py-2 text-xs font-semibold text-slate-700 shadow-lg backdrop-blur';
+    status.className = 'fixed bottom-4 left-1/2 z-[70] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-[0_1rem_3rem_rgba(15,23,42,.22)] backdrop-blur md:left-auto md:right-5 md:max-w-sm md:translate-x-0';
     status.setAttribute('role', 'status');
     document.body.appendChild(status);
     return status;
@@ -253,13 +253,40 @@
     }
   };
 
+  const setupLazyImages = () => {
+    const prepareImage = (image) => {
+      if (!(image instanceof HTMLImageElement)) return;
+      if (!image.hasAttribute('loading')) image.loading = 'lazy';
+      image.decoding = 'async';
+      if (!image.hasAttribute('data-lazy-fallback-bound')) {
+        image.setAttribute('data-lazy-fallback-bound', 'true');
+        image.addEventListener('error', () => {
+          image.classList.add('opacity-0');
+        }, { once: true });
+      }
+    };
+
+    document.querySelectorAll('img').forEach(prepareImage);
+    const observer = new MutationObserver(mutations => {
+      mutations.forEach(mutation => {
+        mutation.addedNodes.forEach(node => {
+          if (node instanceof HTMLImageElement) prepareImage(node);
+          if (node instanceof HTMLElement) node.querySelectorAll('img').forEach(prepareImage);
+        });
+      });
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+  };
+
   const setupNetworkStatus = () => {
     const status = createNetworkStatus();
     if (!status) return;
 
     const setStatus = (online) => {
-      const text = online ? 'You\'re back online.' : 'You are offline. Some features may be unavailable.';
-      status.textContent = text;
+      const text = online ? 'You\'re back online.' : 'You are offline. Saved items remain available.';
+      status.innerHTML = `<i class="bi ${online ? 'bi-wifi' : 'bi-wifi-off'} text-lg ${online ? 'text-emerald-600' : 'text-amber-600'}"></i><span>${text}</span>`;
+      status.classList.remove('hidden');
+      status.classList.add('flex');
       status.classList.remove('hidden');
       status.classList.toggle('text-emerald-700', online);
       status.classList.toggle('text-amber-700', !online);
@@ -267,7 +294,10 @@
       status.classList.toggle('border-amber-200', !online);
       status.classList.toggle('bg-emerald-50', online);
       status.classList.toggle('bg-amber-50', !online);
-      setTimeout(() => status.classList.add('hidden'), online ? 2500 : 4000);
+      setTimeout(() => {
+        status.classList.add('hidden');
+        status.classList.remove('flex');
+      }, online ? 2500 : 4000);
     };
 
     if (!navigator.onLine) setStatus(false);
@@ -282,6 +312,7 @@
 
     setupNetworkStatus();
     setupInstallPrompt();
+    setupLazyImages();
     await registerServiceWorker();
   };
 

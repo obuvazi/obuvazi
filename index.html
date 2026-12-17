@@ -570,6 +570,7 @@
         import { getCartItemCount } from "./js/cart-count.js";
         import { isCartProductPresent, updateCartToggleButton } from "./js/cart-toggle.js";
         import { updateWishlistCountBadges } from "./js/wishlist-count.js";
+        import { readOfflineValue, writeOfflineSnapshot, enqueueOfflineMutation, readOfflineQueue, removeOfflineMutation } from "./js/offline-store.js";
         const fashionBanner = document.getElementById("fashionBanner");
         if (fashionBanner) {
             const bannerSlides = Array.from(fashionBanner.querySelectorAll("[data-banner-slide]"));
@@ -953,6 +954,32 @@
         let authResolved = false;
         let productsLoadStarted = false;
 
+        async function syncOfflineMutations() {
+            if (!currentUser || navigator.onLine === false) return;
+            const queue = readOfflineQueue(currentUser.uid);
+            for (const mutation of queue) {
+                try {
+                    if (mutation.type === "cartSet") {
+                        await set(ref(db, `carts/${currentUser.uid}/${mutation.productId}`), mutation.snapshot);
+                    } else if (mutation.type === "cartRemove") {
+                        await remove(ref(db, `carts/${currentUser.uid}/${mutation.productId}`));
+                    } else if (mutation.type === "cartQuantity") {
+                        await update(ref(db, `carts/${currentUser.uid}/${mutation.productId}`), { quantity: mutation.quantity });
+                    } else if (mutation.type === "wishlistAdd") {
+                        await set(ref(db, `wishlists/${currentUser.uid}/${mutation.productId}`), mutation.snapshot);
+                    } else if (mutation.type === "wishlistRemove") {
+                        await remove(ref(db, `wishlists/${currentUser.uid}/${mutation.productId}`));
+                    }
+                    removeOfflineMutation(currentUser.uid, mutation.id);
+                } catch (error) {
+                    console.error("Offline mutation sync failed:", error);
+                    break;
+                }
+            }
+        }
+
+        window.addEventListener("online", syncOfflineMutations);
+
         onAuthStateChanged(auth, async (user) => {
             currentUser = user;
             authResolved = true;
@@ -961,6 +988,12 @@
             });
 
             if (user) {
+                cartItems = readOfflineValue(`cart:${user.uid}`, {});
+                wishlistMap = readOfflineValue(`wishlist:${user.uid}`, {});
+                setCount(cartCount, getCartItemCount(cartItems));
+                setCount(wishlistCount, Object.values(wishlistMap).filter(Boolean).length);
+                updateWishlistButtons();
+
                 if (profileLink) {
                     profileLink.href = "profile.html";
                     profileLink.setAttribute("aria-label", "Profile");
@@ -1043,13 +1076,19 @@
                 }
 
                 activeCategories = readActiveCategories(categoriesSnapshot);
+                writeOfflineSnapshot("products", allProducts);
+                writeOfflineSnapshot("categories", activeCategories);
                 renderCategoryButtons();
                 productsLoading.classList.add("hidden");
                 renderProducts();
             } catch (error) {
                 console.error("Products loading error:", error);
                 catalogLoadError = true;
-                categoryStatus.textContent = "Categories could not be loaded.";
+                allProducts = readOfflineValue("products", []);
+                const cachedCategories = readOfflineValue("categories", []);
+                activeCategories = cachedCategories;
+                categoryStatus.textContent = cachedCategories.length ? "" : "Products unavailable offline.";
+                renderCategoryButtons();
                 productsLoading.classList.add("hidden");
                 productsGrid.classList.add("hidden");
                 productsEmpty.classList.add("hidden");
@@ -1073,14 +1112,15 @@
                 cartRef,
                 (snapshot) => {
                     cartItems = snapshot.val() || {};
+                    writeOfflineSnapshot(`cart:${uid}`, cartItems);
 
                     setCount(cartCount, getCartItemCount(cartItems));
                     updateCartButtons();
                 },
                 (error) => {
                     console.error("Cart listener error:", error);
-                    cartItems = {};
-                    setCount(cartCount, 0);
+                    cartItems = readOfflineValue(`cart:${uid}`, {});
+                    setCount(cartCount, getCartItemCount(cartItems));
                     updateCartButtons();
                 }
             );
@@ -1102,13 +1142,15 @@
                 );
 
                 wishlistMap = snapshot.val() || {};
+                writeOfflineSnapshot(`wishlist:${currentUser.uid}`, wishlistMap);
 
                 const count = Object.values(wishlistMap).filter(Boolean).length;
                 setCount(wishlistCount, count);
             } catch (error) {
                 console.error("Wishlist loading error:", error);
-                wishlistMap = {};
-                setCount(wishlistCount, 0);
+                wishlistMap = readOfflineValue(`wishlist:${currentUser.uid}`, {});
+                setCount(wishlistCount, Object.values(wishlistMap).filter(Boolean).length);
+                updateWishlistButtons();
             }
         }
 
@@ -1452,6 +1494,40 @@
 
             button.dataset.busy = "true";
             button.disabled = true;
+            if (navigator.onLine === false) {
+                const existing = cartItems[productId] || {};
+                if (isCartProductPresent(cartItems, productId)) {
+                    delete cartItems[productId];
+                    enqueueOfflineMutation(currentUser.uid, { type: "cartRemove", productId: String(productId) });
+                    showAlert("Saved offline", "Removed locally and will sync when you're back online.", "success");
+                } else {
+                    if (!isProductAvailable(product)) {
+                        showAlert("Out of stock", "This product is currently unavailable.", "info");
+                        delete button.dataset.busy;
+                        updateCartButtons();
+                        return;
+                    }
+                    const cartItem = {
+                        productId: String(productId),
+                        name: product.name || "Unnamed product",
+                        category: product.category || "Product",
+                        price: Number(product.price) || 0,
+                        originalPrice: Number(product.originalPrice) || null,
+                        availability: product.availability || "available",
+                        image: getProductImage(product),
+                        quantity: 1,
+                        addedAt: existing.addedAt || Date.now()
+                    };
+                    cartItems[productId] = cartItem;
+                    enqueueOfflineMutation(currentUser.uid, { type: "cartSet", productId: String(productId), snapshot: cartItem });
+                    showAlert("Saved offline", "Added locally and will sync when you're back online.", "success");
+                }
+                writeOfflineSnapshot(`cart:${currentUser.uid}`, cartItems);
+                setCount(cartCount, getCartItemCount(cartItems));
+                updateCartButtons();
+                delete button.dataset.busy;
+                return;
+            }
             try {
                 const itemRef = ref(db, `carts/${currentUser.uid}/${productId}`);
                 const snapshot = await get(itemRef);
@@ -1516,6 +1592,32 @@
             const id = String(productId);
             const itemRef = ref(db, `wishlists/${currentUser.uid}/${id}`);
             const exists = Boolean(wishlistMap[id]);
+            if (navigator.onLine === false) {
+                const product = allProducts.find(item => getProductId(item) === id);
+                if (exists) {
+                    delete wishlistMap[id];
+                    enqueueOfflineMutation(currentUser.uid, { type: "wishlistRemove", productId: id });
+                    showAlert("Saved offline", "Removed locally and will sync when you're back online.", "success");
+                } else {
+                    const snapshot = {
+                        productId: id,
+                        name: product?.name || "Unnamed product",
+                        category: product?.category || "Product",
+                        price: Number(product?.price) || 0,
+                        originalPrice: Number(product?.originalPrice) || null,
+                        availability: product?.availability || "available",
+                        image: getProductImage(product),
+                        addedAt: Date.now()
+                    };
+                    wishlistMap[id] = snapshot;
+                    enqueueOfflineMutation(currentUser.uid, { type: "wishlistAdd", productId: id, snapshot });
+                    showAlert("Saved offline", "Saved locally and will sync when you're back online.", "success");
+                }
+                writeOfflineSnapshot(`wishlist:${currentUser.uid}`, wishlistMap);
+                setCount(wishlistCount, Object.values(wishlistMap).filter(Boolean).length);
+                updateWishlistButtons();
+                return;
+            }
 
             try {
                 if (exists) {
