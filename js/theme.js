@@ -31,7 +31,7 @@
   const savedTheme = readPreference();
   const initialTheme = savedTheme === 'dark' || savedTheme === 'light'
     ? savedTheme
-    : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    : 'light';
   setTheme(initialTheme);
 
   const attachThemeToggle = () => {
