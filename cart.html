@@ -692,6 +692,15 @@
             showState("loading");
 
             try {
+                if (navigator.onLine === false) {
+                    allProducts = readOfflineValue("products", []);
+                    productsMap = new Map(allProducts.map(product => [getProductId(product), product]));
+                    cartItems = readOfflineValue(`cart:${currentUser.uid}`, {});
+                    wishlistItems = readOfflineValue(`wishlist:${currentUser.uid}`, {});
+                    setCount(wishlistCount, Object.values(wishlistItems).filter(Boolean).length);
+                    renderCart();
+                    return;
+                }
                 await loadProducts();
                 startCartListener(currentUser.uid);
                 startWishlistListener(currentUser.uid);

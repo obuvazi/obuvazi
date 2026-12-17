@@ -344,6 +344,12 @@ async function loadProducts() {
         return allProducts;
     }
 
+    if (navigator.onLine === false) {
+        allProducts = readOfflineValue("products", []);
+        productsLoaded = allProducts.length > 0;
+        return allProducts;
+    }
+
 
     console.log(
         "Fetching products from Firebase..."
@@ -433,6 +439,29 @@ async function loadWishlistProducts(uid) {
 
 
     try {
+
+        if (navigator.onLine === false) {
+            wishlistItems = readOfflineValue(`wishlist:${uid}`, {});
+            const wishlistIds = Object.entries(wishlistItems)
+                .filter(([, value]) => value === true || (value && typeof value === "object"))
+                .map(([id]) => String(id));
+            setCount(wishlistCount, wishlistIds.length);
+            await loadProducts();
+            if (!wishlistIds.length) {
+                showState("empty");
+                return;
+            }
+            const productMap = new Map(allProducts.map(product => [productId(product), product]));
+            const wishlistProducts = wishlistIds
+                .map(id => productMap.get(id) || wishlistItems[id])
+                .filter(Boolean);
+            if (!wishlistProducts.length) {
+                showState("empty");
+            } else {
+                renderWishlist(wishlistProducts);
+            }
+            return;
+        }
 
         /*
            FIRST:

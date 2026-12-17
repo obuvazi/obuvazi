@@ -1481,6 +1481,19 @@ async function load() {
             id
         );
 
+        if (navigator.onLine === false) {
+            item = readOfflineValue(`product:${id}`, null);
+            if (!item) {
+                $("loading").classList.add("hidden");
+                $("notFoundTitle").textContent = "This product cannot load offline";
+                $("notFoundMessage").textContent = "It has not been saved on this device yet. Reconnect to view it, then it will be available here when you're offline.";
+                $("notFound").classList.remove("hidden");
+                return;
+            }
+            render();
+            return;
+        }
+
 
         /*
            Fetch product from:

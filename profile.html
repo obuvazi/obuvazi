@@ -1384,6 +1384,11 @@ onAuthStateChanged(
 
 
     /* User logged in */
+    if (navigator.onLine === false) {
+      await loadProfile(user.uid);
+      only(profileContent);
+      return;
+    }
     only(authLoading);
 
 
@@ -1426,6 +1431,21 @@ onAuthStateChanged(
 async function loadProfile(uid){
 
   if(!currentUser?.uid){
+    return;
+  }
+
+  if (navigator.onLine === false) {
+    const cached = readOfflineValue(`profile:${uid}`, {});
+    if (Object.keys(cached).length) {
+      currentProfile = {
+        ...cached,
+        name: text(cached.name, text(currentUser.displayName, "Obuvazi Customer")),
+        email: text(currentUser.email, text(cached.email, "Email not available")),
+        address: text(cached.address, ""),
+        photoURL: text(cached.photoURL, text(currentUser.photoURL, ""))
+      };
+      renderProfile();
+    }
     return;
   }
 
