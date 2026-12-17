@@ -395,6 +395,38 @@
                 </div>
             </section>
 
+            <!-- OFFLINE STOREFRONT MESSAGE -->
+            <section id="offlineStorefront" class="mx-auto hidden max-w-7xl px-4 pb-6 sm:px-6 lg:px-8" aria-live="polite">
+                <div class="overflow-hidden rounded-3xl border border-amber-200 bg-white shadow-sm">
+                    <div class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 px-5 py-5 text-white sm:px-6">
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10">
+                                <i class="bi bi-wifi-off text-2xl"></i>
+                            </span>
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-[.18em] text-blue-100">Offline mode</p>
+                                <h1 class="mt-1 text-xl font-black">You are not browsing the live catalogue</h1>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-5 py-6 text-center sm:px-6">
+                        <p class="mx-auto max-w-xl text-sm leading-6 text-slate-600">
+                            The product catalogue needs an internet connection. Your saved products are still available in Cart and Wishlist.
+                        </p>
+                        <div class="mt-5 grid grid-cols-2 gap-3 sm:mx-auto sm:max-w-md">
+                            <a href="./cart.html" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-800 px-4 py-3 text-sm font-bold text-white hover:bg-blue-900">
+                                <i class="bi bi-cart3"></i>
+                                Open Cart
+                            </a>
+                            <a href="./wishlist.html" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">
+                                <i class="bi bi-heart"></i>
+                                Open Wishlist
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- FILTER / SEARCH / SORT -->
             <section id="productControls" class="sticky product-controls-sticky z-30 pb-6" aria-label="Product controls">
                 <div class="border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
@@ -761,6 +793,8 @@
         const categoryFilters = document.getElementById("categoryFilters");
         const categoryOptions = document.getElementById("categoryOptions");
         const categoryStatus = document.getElementById("categoryStatus");
+        const offlineStorefront = document.getElementById("offlineStorefront");
+        const productControls = document.getElementById("productControls");
 
         // ========================================
         // UTILITY FUNCTIONS
@@ -901,6 +935,25 @@
                 .toLowerCase()
                 .replace(/\b\w/g, character => character.toUpperCase());
         }
+
+        function syncOfflineStorefront() {
+            const offline = navigator.onLine === false;
+            offlineStorefront?.classList.toggle("hidden", !offline);
+            productControls?.classList.toggle("hidden", offline);
+            productsLoading?.classList.toggle("hidden", offline);
+            productsGrid?.classList.add("hidden");
+            productsGrid?.style.setProperty("display", "none");
+            productsEmpty?.classList.add("hidden");
+            productsError?.classList.add("hidden");
+            if (offline) resultsSummary.textContent = "Live catalogue unavailable offline";
+        }
+
+        syncOfflineStorefront();
+        window.addEventListener("offline", syncOfflineStorefront);
+        window.addEventListener("online", () => {
+            syncOfflineStorefront();
+            loadProducts();
+        });
 
         function readActiveCategories(snapshot) {
             if (!snapshot.exists()) return [];
@@ -1050,6 +1103,10 @@
         // LOAD PRODUCTS
         // ========================================
         async function loadProducts() {
+            if (navigator.onLine === false) {
+                syncOfflineStorefront();
+                return;
+            }
             catalogLoadError = false;
             productsLoading.classList.remove("hidden");
             productsGrid.classList.add("hidden");
