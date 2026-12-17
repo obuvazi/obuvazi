@@ -62,6 +62,7 @@ import { getOriginalPrice } from "./js/product-pricing.js";
 import { getCartItemCount } from "./js/cart-count.js";
 import { isCartProductPresent, updateCartToggleButton } from "./js/cart-toggle.js";
 import { updateWishlistCountBadges } from "./js/wishlist-count.js";
+import { readOfflineValue, writeOfflineSnapshot } from "./js/offline-store.js";
 import { initializeApp } from "./assets/js/firebase-client.js";
 
 import {
@@ -352,8 +353,15 @@ async function loadProducts() {
         ref(db, "products");
 
 
-    const snapshot =
-        await get(productsRef);
+    let snapshot;
+    try {
+        snapshot = await get(productsRef);
+    } catch (error) {
+        allProducts = readOfflineValue("products", []);
+        productsLoaded = allProducts.length > 0;
+        if (!productsLoaded) throw error;
+        return allProducts;
+    }
 
 
     if (!snapshot.exists()) {
@@ -398,6 +406,7 @@ async function loadProducts() {
                 product &&
                 product.id
             );
+    writeOfflineSnapshot("products", allProducts);
 
 
     console.log(
@@ -436,8 +445,29 @@ async function loadWishlistProducts(uid) {
             );
 
 
-        const wishlistSnapshot =
-            await get(wishlistRef);
+        let wishlistSnapshot;
+        try {
+            wishlistSnapshot = await get(wishlistRef);
+        } catch (error) {
+            wishlistItems = readOfflineValue(`wishlist:${uid}`, {});
+            wishlistSnapshot = null;
+        }
+
+        if (!wishlistSnapshot) {
+            const wishlistIds = Object.entries(wishlistItems)
+                .filter(([, value]) => value === true || (value && typeof value === "object"))
+                .map(([id]) => String(id));
+            setCount(wishlistCount, wishlistIds.length);
+            await loadProducts();
+            const productMap = new Map(allProducts.map(product => [productId(product), product]));
+            const wishlistProducts = wishlistIds.map(id => productMap.get(id)).filter(Boolean);
+            if (!wishlistProducts.length) {
+                showState(wishlistIds.length ? "empty" : "empty");
+            } else {
+                renderWishlist(wishlistProducts);
+            }
+            return;
+        }
 
 
         if (!wishlistSnapshot.exists()) {
@@ -457,6 +487,7 @@ async function loadWishlistProducts(uid) {
 
         wishlistItems =
             wishlistSnapshot.val() || {};
+        writeOfflineSnapshot(`wishlist:${uid}`, wishlistItems);
 
 
         /*
@@ -879,6 +910,7 @@ function startWishlistListener(uid) {
                     snapshot.exists()
                         ? snapshot.val() || {}
                         : {};
+                writeOfflineSnapshot(`wishlist:${uid}`, wishlistItems);
 
 
                 await loadWishlistProducts(
@@ -988,6 +1020,15 @@ async function toggleCartItem(
     productKey,
     button
 ) {
+    if (navigator.onLine === false) {
+        await Swal.fire({
+            icon: "warning",
+            title: "You're offline",
+            text: "Cart changes require an internet connection.",
+            confirmButtonColor: "#EE7524"
+        });
+        return;
+    }
 
     if (!currentUser) {
 
@@ -1124,6 +1165,10 @@ async function removeFromWishlist(
     productId,
     button
 ) {
+    if (navigator.onLine === false) {
+        await showAlert("You're offline", "Wishlist changes require an internet connection.", "warning");
+        return;
+    }
 
     if (!currentUser) {
 

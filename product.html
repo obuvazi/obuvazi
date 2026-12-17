@@ -601,6 +601,7 @@ import { getOriginalPrice } from "./js/product-pricing.js";
 import { getCartItemCount } from "./js/cart-count.js";
 import { isCartProductPresent, updateCartToggleButton } from "./js/cart-toggle.js";
 import { updateWishlistCountBadges } from "./js/wishlist-count.js";
+import { readOfflineValue, writeOfflineSnapshot } from "./js/offline-store.js";
 
 import {
     initializeApp
@@ -1480,25 +1481,24 @@ async function load() {
            products/PRODUCT_ID
         */
 
-        const snapshot =
-            await get(
-                ref(
-                    db,
-                    `products/${id}`
-                )
-            );
+        let snapshot;
+        try {
+            snapshot = await get(ref(db, `products/${id}`));
+        } catch (error) {
+            item = readOfflineValue(`product:${id}`, null);
+            if (!item) throw error;
+        }
 
 
-        if (
-            snapshot.exists()
-        ) {
+        if (snapshot?.exists()) {
 
             item = {
                 id,
                 ...(snapshot.val() || {})
             };
+            writeOfflineSnapshot(`product:${id}`, item);
 
-        } else {
+        } else if (snapshot) {
 
             item = null;
 

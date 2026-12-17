@@ -62,15 +62,16 @@ test("offline public navigation returns the cached offline page", async () => {
   assert.equal(await response.text(), "offline fallback");
 });
 
-test("private pages and Firebase Storage images bypass shared caching", () => {
+test("private pages have an offline app-shell fallback and Firebase Storage bypasses shared caching", async () => {
   const serviceWorker = createServiceWorker();
 
-  assert.equal(serviceWorker.fetch({
+  const privateResponse = await serviceWorker.fetch({
     method: "GET",
     mode: "navigate",
     url: "https://obuvazi.test/profile.html",
     destination: "document"
-  }), undefined);
+  });
+  assert.equal(await privateResponse.text(), "offline fallback");
   assert.equal(serviceWorker.fetch({
     method: "GET",
     mode: "no-cors",

@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'obuvazi-';
-const CACHE_VERSION = 'v56';
+const CACHE_VERSION = 'v57';
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
 const PAGE_CACHE = `${CACHE_PREFIX}pages-${CACHE_VERSION}`;
 const IMAGE_CACHE = `${CACHE_PREFIX}images-${CACHE_VERSION}`;
@@ -7,8 +7,13 @@ const IMAGE_CACHE = `${CACHE_PREFIX}images-${CACHE_VERSION}`;
 const APP_SHELL = [
   './', './index.html', './product.html', './favicon.ico',
   './policy.html', './login.html', './signup.html',
-  './forgot-password.html', './offline.html', './manifest.json',
+  './forgot-password.html', './cart.html', './wishlist.html', './profile.html',
+  './checkout.html', './offline.html', './manifest.json',
+  './admin-login.html', './admin-index.html', './admin-products.html',
+  './admin-add-product.html', './admin-edit-product.html', './admin-categories.html',
+  './admin-profile.html',
   './js/pwa.js', './js/theme.js', './js/product-availability.js', './js/product-pricing.js',
+  './js/offline-store.js',
   './js/product-audience.js', './js/cart-count.js', './js/delivery-pricing.js',
   './js/wishlist-count.js', './js/whatsapp-order.js', './js/cart-toggle.js',
   './js/site-contact.js', './js/site-contact-settings.js', './js/site-footer.js',
@@ -42,7 +47,7 @@ const isPaymentRequest = url => /pesapal|payment|checkout/i.test(url.hostname + 
 const canCacheImage = request => {
   if (!request.referrer || request.referrer.startsWith('about:')) return false;
   const referrer = new URL(request.referrer);
-  return referrer.origin === self.location.origin && !isPrivatePath(referrer.pathname);
+  return referrer.origin === self.location.origin;
 };
 
 self.addEventListener('install', event => {
@@ -121,7 +126,6 @@ self.addEventListener('fetch', event => {
   }
   if (url.origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
-    if (isPrivatePath(url.pathname)) return;
     event.respondWith(networkFirstPage(request));
     return;
   }

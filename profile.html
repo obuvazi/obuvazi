@@ -1146,6 +1146,7 @@ import {
 } from "./assets/js/firebase-client.js";
 import { getCartItemCount } from "./js/cart-count.js";
 import { updateWishlistCountBadges } from "./js/wishlist-count.js";
+import { readOfflineValue, writeOfflineSnapshot } from "./js/offline-store.js";
 
 
 /* =========================================================
@@ -1428,16 +1429,20 @@ async function loadProfile(uid){
   }
 
 
-  const snapshot =
-    await get(
-      ref(db, `users/${uid}`)
-    );
+  let snapshot;
+  try {
+    snapshot = await get(ref(db, `users/${uid}`));
+  } catch (error) {
+    const cached = readOfflineValue(`profile:${uid}`, {});
+    snapshot = { exists: () => Object.keys(cached).length > 0, val: () => cached };
+  }
 
 
   const data =
     snapshot.exists()
       ? snapshot.val() || {}
       : {};
+  writeOfflineSnapshot(`profile:${uid}`, data);
 
 
   currentProfile = {

@@ -456,6 +456,7 @@
     <script type="module">
             import { getAvailabilityLabel, isProductAvailable } from "./js/product-availability.js";
         import { updateWishlistCountBadges } from "./js/wishlist-count.js";
+        import { readOfflineValue, writeOfflineSnapshot } from "./js/offline-store.js";
         // ========================================
         // FIREBASE IMPORTS
         // ========================================
@@ -672,7 +673,11 @@
                 startWishlistListener(currentUser.uid);
             } catch (error) {
                 console.error("Cart initialization error:", error);
-                showState("error");
+                allProducts = readOfflineValue("products", []);
+                productsMap = new Map(allProducts.map(product => [getProductId(product), product]));
+                cartItems = readOfflineValue(`cart:${currentUser.uid}`, {});
+                wishlistItems = readOfflineValue(`wishlist:${currentUser.uid}`, {});
+                renderCart();
             }
         });
 
@@ -704,11 +709,18 @@
                     );
 
                     productsLoaded = true;
+                    writeOfflineSnapshot("products", allProducts);
 
                     return allProducts;
                 } catch (error) {
                     productsLoadPromise = null;
                     console.error("Products loading error:", error);
+                    allProducts = readOfflineValue("products", []);
+                    if (allProducts.length) {
+                        productsMap = new Map(allProducts.map(product => [getProductId(product), product]));
+                        productsLoaded = true;
+                        return allProducts;
+                    }
                     throw error;
                 }
             })();
@@ -731,11 +743,13 @@
                 cartRef,
                 (snapshot) => {
                     cartItems = snapshot.val() || {};
+                    writeOfflineSnapshot(`cart:${uid}`, cartItems);
                     renderCart();
                 },
                 (error) => {
                     console.error("Cart loading error:", error);
-                    showState("error");
+                    cartItems = readOfflineValue(`cart:${uid}`, {});
+                    renderCart();
                 }
             );
         }
@@ -756,6 +770,7 @@
                 (snapshot) => {
                     const data = snapshot.val() || {};
                     wishlistItems = data;
+                    writeOfflineSnapshot(`wishlist:${uid}`, wishlistItems);
 
                     const count = Object.values(data).filter(Boolean).length;
 
@@ -1148,6 +1163,10 @@
         // UPDATE QUANTITY
         // ========================================
         async function updateQuantity(productId, action) {
+            if (navigator.onLine === false) {
+                await showAlert("You're offline", "Cart changes will be available when you reconnect.", "warning");
+                return;
+            }
             if (!currentUser) {
                 window.location.href = "login.html";
                 return;
@@ -1200,6 +1219,10 @@
         // REMOVE FROM CART
         // ========================================
         async function removeFromCart(productId, button) {
+            if (navigator.onLine === false) {
+                await showAlert("You're offline", "Cart changes require an internet connection.", "warning");
+                return;
+            }
             if (!currentUser) {
                 window.location.href = "login.html";
                 return;
@@ -1264,6 +1287,10 @@
         }
 
         async function toggleWishlist(productId, button) {
+            if (navigator.onLine === false) {
+                await showAlert("You're offline", "Wishlist changes require an internet connection.", "warning");
+                return;
+            }
             if (!currentUser) {
                 window.location.href = "login.html";
                 return;
