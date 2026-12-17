@@ -996,6 +996,7 @@ function startCartListener(uid) {
                         : {};
 
                 cartItems = cart;
+                writeOfflineSnapshot(`cart:${uid}`, cartItems);
 
                 const count = getCartItemCount(cart);
 
@@ -1014,10 +1015,10 @@ function startCartListener(uid) {
                     error
                 );
 
-                cartItems = {};
+                cartItems = readOfflineValue(`cart:${uid}`, {});
                 setCount(
                     cartCount,
-                    0
+                    getCartItemCount(cartItems)
                 );
                 updateCartButtons();
             }
@@ -1320,6 +1321,14 @@ onAuthStateChanged(
     async user => {
 
         currentUser = user || null;
+
+        if (currentUser) {
+            cartItems = readOfflineValue(`cart:${currentUser.uid}`, {});
+            wishlistItems = readOfflineValue(`wishlist:${currentUser.uid}`, {});
+            setCount(cartCount, getCartItemCount(cartItems));
+            setCount(wishlistCount, Object.values(wishlistItems).filter(Boolean).length);
+            updateCartButtons();
+        }
 
 
         if (!currentUser) {
