@@ -396,34 +396,18 @@
             </section>
 
             <!-- OFFLINE STOREFRONT MESSAGE -->
-            <section id="offlineStorefront" class="mx-auto hidden max-w-7xl px-4 pb-6 sm:px-6 lg:px-8" aria-live="polite">
-                <div class="overflow-hidden rounded-3xl border border-amber-200 bg-white shadow-sm">
-                    <div class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 px-5 py-5 text-white sm:px-6">
-                        <div class="flex items-center gap-3">
-                            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10">
-                                <i class="bi bi-wifi-off text-2xl"></i>
-                            </span>
-                            <div>
-                                <p class="text-xs font-bold uppercase tracking-[.18em] text-blue-100">Offline mode</p>
-                                <h1 class="mt-1 text-xl font-black">You are not browsing the live catalogue</h1>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="px-5 py-6 text-center sm:px-6">
-                        <p class="mx-auto max-w-xl text-sm leading-6 text-slate-600">
-                            The product catalogue needs an internet connection. Your saved products are still available in Cart and Wishlist.
-                        </p>
-                        <div class="mt-5 grid grid-cols-2 gap-3 sm:mx-auto sm:max-w-md">
-                            <a href="./cart.html" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-800 px-4 py-3 text-sm font-bold text-white hover:bg-blue-900">
-                                <i class="bi bi-cart3"></i>
-                                Open Cart
-                            </a>
-                            <a href="./wishlist.html" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">
-                                <i class="bi bi-heart"></i>
-                                Open Wishlist
-                            </a>
-                        </div>
-                    </div>
+            <section id="offlineStorefront" class="mx-auto hidden max-w-7xl px-4 pb-4 sm:px-6 lg:px-8" aria-live="polite">
+                <div class="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 shadow-sm">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-amber-700">
+                        <i class="bi bi-wifi-off"></i>
+                    </span>
+                    <p class="min-w-0 flex-1 text-xs leading-5 text-slate-700 sm:text-sm">
+                        <strong class="font-black text-slate-900">You are offline.</strong>
+                        The live catalogue cannot load. View saved items in
+                        <a href="./cart.html" class="font-black text-blue-800 underline underline-offset-2">Cart</a>
+                        or
+                        <a href="./wishlist.html" class="font-black text-blue-800 underline underline-offset-2">Wishlist</a>.
+                    </p>
                 </div>
             </section>
 
@@ -939,7 +923,11 @@
         function syncOfflineStorefront() {
             const offline = navigator.onLine === false;
             offlineStorefront?.classList.toggle("hidden", !offline);
-            productControls?.classList.toggle("hidden", offline);
+            if (offline) {
+                const cachedCategories = readOfflineValue("categories", []);
+                activeCategories = Array.isArray(cachedCategories) ? cachedCategories : [];
+                if (activeCategories.length) renderCategoryButtons();
+            }
             productsLoading?.classList.toggle("hidden", offline);
             productsGrid?.classList.add("hidden");
             productsGrid?.style.setProperty("display", "none");
